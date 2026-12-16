@@ -18,7 +18,7 @@ Encoder is the process that we use when we choose to use 4 digits of binary numb
 
 This is the initial input on our keyboard.
 
-| D0 | D1 | D2 | D3 | D4 | D5 | D6 | D7 | D8 | D9 | Key |
+| $D_0$ | $D_1$ | $D_2$ | $D_3$ | $D_4$ | $D_5$ | $D_6$ | $D_7$ | $D_8$ | $D_9$ | Key |
 |----|----|----|----|----|----|----|----|----|----|------------|
 | 1  | 0  | 0  | 0  | 0  | 0  | 0  | 0  | 0  | 0  | 0          |
 | 0  | 1  | 0  | 0  | 0  | 0  | 0  | 0  | 0  | 0  | 1          |
@@ -35,7 +35,7 @@ When key 0 is pressed, the input is 1000000000. If key 8 is pressed, then the in
 
 Yes, technically we can use this 10 digits for our process. But one thing to learn over and over again on building a computer is that everything needs to be as efficient as possible. Therefore, knowing that it is possible to represent 10 different values just by using 4 digits, that option has to be chosen.
 
-| Key | Y3 | Y2 | Y1 | Y0 |
+| Key | $Y_3$ | $Y_2$ | $Y_1$ | $Y_0$ |
 |---------|----|----|----|----|
 | 0       | 0  | 0  | 0  | 0  |
 | 1       | 0  | 0  | 0  | 1  |
@@ -52,7 +52,7 @@ Great! Now, when key 0 is pressed, instead of having to say 1000000000, it is po
 
 This could be recreated by using just OR gates. For simplicity, let's consider a 4 to 2 encoder for starter.
 
-| D3 | D2 | D1 | D0 | Y1 | Y0 |
+| $D_3$ | $D_2$ | $D_1$ | $D_0$ | $Y_1$ | $Y_0$ |
 |----|----|----|----|----|----|
 | 0  | 0  | 0  | 1  | 0  | 0  |
 | 0  | 0  | 1  | 0  | 0  | 1  |
@@ -88,11 +88,11 @@ Having the 4 digits in our hands, the next task is to display the key pressed on
 
 Decoder is the opposite of encoder, in which a compact input is converted into multiple output.
 
-In this case, the seven segment display is mapped from segment a to g.
-For example, when the key 1 is pressed, to display digit "1", segment b anc c will be activated. To display digit "8", all segment from a to g will be activated. 
+In this case, the seven segment display is mapped from segment $a$ to $g$.
+For example, when the key 1 is pressed, to display digit "1", segment $b$ and $c$ will be activated. To display digit "8", all segment from $a$ to $g$ will be activated. 
 
-Here is the full table to map the key pressed, to the 4 digits after each key gets encoded (A, B, C, D) and to the 7 segment display (a, b, c, d, e, f, g)
-| Key | A | B | C | D | a | b | c | d | e | f | g |
+Here is the full table to map the key pressed, to the 4 digits after each key gets encoded ($A, B, C, D$) and to the 7 segment display ($a, b, c, d, e, f, g$)
+| Key | $A$ | $B$ | $C$ | $D$ | $a$ | $b$ | $c$ | $d$ | $e$ | $f$ | $g$ |
 |---------|---|---|---|---|---|---|---|---|---|---|---|
 | 0       | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 1 | 0 |
 | 1       | 0 | 0 | 0 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 0 |

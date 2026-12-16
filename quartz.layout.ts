@@ -9,7 +9,7 @@ export const sharedPageComponents: SharedLayout = {
     Component.Darkmode(),
     Component.LinksHeader(),
     ],
-  afterBody: [],
+  afterBody: [Component.PageNav()],
   footer: Component.Footer({
     links: {
     },

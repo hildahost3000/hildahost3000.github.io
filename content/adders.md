@@ -13,7 +13,7 @@ There are three types of adders:
 
 Half adder performs addition of two single binary digits, called as significant bits. It takes the 2 significant bits as input, and produce 2 output, one for the sum result and another one for whether it has a "carry" or not. When we add binary 0 and 1, the result is 1. But when we add 1 and 1, the result is 10, which have 2 digits. That's why carry is needed.
 
-| A | B | Sum | Carry |
+| $A$ | $B$ | Sum | Carry |
 |---|---|-----|-------|
 | 0 | 0 | 0   | 0     |
 | 0 | 1 | 1   | 0     |
@@ -22,8 +22,8 @@ Half adder performs addition of two single binary digits, called as significant 
 
 $$
 \begin{aligned}
-Sum = A \oplus B \\
-Carry = A \cdot B
+\text{Sum} &= A \oplus B \\
+\text{Carry} &= A \cdot B
 \end{aligned}
 $$ 
 
@@ -36,7 +36,7 @@ Plain and simple.
 Full adder performs addition of two single significant bits, and a carry from the previous operation.
 
 
-| A | B | Carry-in | Sum| Carry-out|
+| $A$ | $B$ | Carry-in | Sum| Carry-out|
 |---|---|------|---------|-------------------|
 | 0 | 0 | 0    | 0       | 0                 |
 | 0 | 0 | 1    | 1       | 0                 |

@@ -12,7 +12,7 @@ In binary, we start with one digit and we have 0, 1. When we reach 1, we use a s
 
 ### Represent to Decimal 
 
-To make it easier to understand it, let's establish the rule to represent any base-n number to decimal.
+To make it easier to understand it, let's establish the rule to represent any base-$n$ number to decimal.
 
 For decimal, there are 9 digits (0 to 9), we use base 10. It means, we can represent number by using 10 and powers of 10. 
 

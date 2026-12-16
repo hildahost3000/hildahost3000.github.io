@@ -4,7 +4,7 @@ title: Boolean Algebra
 
 Nearly two centuries after Leibniz published how to use binary system to represent any number, another major advancement came up from George Boole.
 
-While studying logics, Boole was inspired to create a new mathematical framework. The goal is to systematically solve arguments like "If A is true, and B is true, then C must be true" by representing them mathemathically using 1 for true and 0 for false.
+While studying logics, Boole was inspired to create a new mathematical framework. The goal is to systematically solve arguments like "If $A$ is true, and $B$ is true, then $C$ must be true" by representing them mathemathically using 1 for true and 0 for false.
 
 ### Logical Operation
 
@@ -13,19 +13,19 @@ There are two states:
 - 0 for false
 
 There are three primary operations:
-- AND, multiplication (.)
-- OR, addition (+)
-- NOT, negation (~)
+- AND, multiplication ($A \cdot B$)
+- OR, addition ($A + B$)
+- NOT, negation ($\overline{A}$)
 
 Instead of using an abstract argument, let's use easier examples.
 
-> If I have money (A) AND the grocery store is open (B), then I can buy food (C).
+> If I have money ($A$) AND the grocery store is open ($B$), then I can buy food ($C$).
 
-The result C is 1 only if A = 1 and B = 1. This is the fundamental rule for AND operation.
+The result $C$ is 1 only if $A = 1$ and $B = 1$. This is the fundamental rule for AND operation.
 
-If we change the value of A and B, and observe the result of C, we will get this table.
+If we change the value of $A$ and $B$, and observe the result of $C$, we will get this table.
 
-| Money (A) | Store (B) | Can buy food (C)|
+| Money ($A$) | Store ($B$) | Can buy food ($C$) |
 |---|---|---------|
 | 0 | 0 |    0    |
 | 0 | 1 |    0    |
@@ -38,12 +38,12 @@ We call this table a truth table. This particular table is called the truth tabl
 
 With the same logic, we can make truth tables for OR and NOT.
 
-> If I have a bicycle (A) OR the train is running (B), then I can go to school (C).
+> If I have a bicycle ($A$) OR the train is running ($B$), then I can go to school ($C$).
 > 
-The result C is 0 only if A = 0 and B = 0. This is the fundamental rule for OR operation. 
+The result $C$ is 0 only if $A = 0$ and $B = 0$. This is the fundamental rule for OR operation. 
 
 The truth table for OR is:
-| Bicycle (A) | Train (B) | Can go to school (C) |
+| Bicycle ($A$) | Train ($B$) | Can go to school ($C$) |
 |---|---|--------|
 | 0 | 0 |   0    |
 | 0 | 1 |   1    |
@@ -54,12 +54,12 @@ The truth table for OR is:
 
 Lastly, we have NOT operation which is the simplest. Basically, it negates the argument.
 
-> I eat (A).
+> I eat ($A$).
 
-If I eat (A is 1), then the negation of A is 0 (I do NOT eat). 
+If I eat ($A = 1$), then the negation of $A$ is 0 ($\overline{A} = 0$, I do NOT eat). 
 
 The truth table for NOT is:
-| I eat (A) | I do not eat (~A)|
+| I eat ($A$) | I do not eat ($\overline{A}$) |
 |---|-------|
 | 0 |   1   |
 | 1 |   0   |
@@ -152,7 +152,7 @@ First law:
 $$
 \begin{aligned}
 \overline{A \cdot B} &= \overline{A} + \overline{B} \\
-NOT(A \cdot B) &= (NOT A) + (NOT B)
+\text{NOT } (A \cdot B) &= (\text{NOT } A) + (\text{NOT } B)
 \end{aligned}
 $$
 
@@ -161,7 +161,7 @@ Second law:
 $$
 \begin{aligned}
 \overline{A + B} &= \overline{A} \cdot \overline{B} \\
-NOT (A + B) &= (NOT A) \cdot (NOT B)
+\text{NOT } (A + B) &= (\text{NOT } A) \cdot (\text{NOT } B)
 \end{aligned}
 $$
 

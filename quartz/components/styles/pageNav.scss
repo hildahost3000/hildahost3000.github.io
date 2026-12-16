@@ -1,0 +1,31 @@
+.page-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 2rem 0;
+
+  & > a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--gray);
+    border-radius: 5px;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--secondary);
+    }
+
+    &.next {
+      grid-column: 2;
+      text-align: right;
+    }
+  }
+
+  .page-nav-label {
+    color: var(--darkgray);
+    font-size: 0.85rem;
+    font-weight: normal;
+  }
+}

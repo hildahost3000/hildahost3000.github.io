@@ -42,9 +42,9 @@ The task of selecting a book is a good example of a multiplexer, in which we wan
 
 And as all things with computer, there has to be a way to perform this action by using only binary and logic gates.
 
-The first step is to create a "code" to pick the books. Since there is only 2 books, one digit is sufficient. The digit variable is named S that stands for select.
-- If S = 0, Book A is picked as output Y. 
-- If S = 1, Book B is picked as output Y.
+The first step is to create a "code" to pick the books. Since there is only 2 books, one digit is sufficient. The digit variable is named $S$ that stands for select.
+- If $S = 0$, Book A is picked as output $Y$. 
+- If $S = 1$, Book B is picked as output $Y$.
 - Both books cannot be selected at the same time.
 
 Using the above statements, the following equation can be written.
@@ -53,9 +53,9 @@ $$
 Y = (\overline{S} \cdot A) + (S \cdot B)
 $$
 
-This is the truth table for the equation. The value for A and B is for the availability of book A and B: 1 if the book is available, 0 if it is not.
+This is the truth table for the equation. The value for $A$ and $B$ is for the availability of book A and B: 1 if the book is available, 0 if it is not.
 
-| $$S$$ | $$\overline{S}$$ | $$A$$ | $$B$$ | $$Y$$ |
+| $S$ | $\overline{S}$ | $A$ | $B$ | $Y$ |
 |---|-------|---|---|---|
 | 0 |   1   | 0 | 0 | 0 |
 | 0 |   1   | 0 | 1 | 0 |
@@ -78,10 +78,10 @@ The task of choosing which shelf is a good example of a demultiplexer, in which 
 
 And as in the case with multipliers, it is also entirely possible to create demultipliers using logic gates and binary system.
 
-For our library case, we need to create another set of "code" to distribute the book to each shelf. Instead of 4 shelves, let's start small with 2 shelf. So again, the variable S will be used to represent 0 or 1.
+For our library case, we need to create another set of "code" to distribute the book to each shelf. Instead of 4 shelves, let's start small with 2 shelf. So again, the variable $S$ will be used to represent 0 or 1.
 
-- If S = 0, input Y (the book) will be placed on shelf A.
-- If S = 1, input Y will be placed on shelf B.
+- If $S = 0$, input $Y$ (the book) will be placed on shelf A.
+- If $S = 1$, input $Y$ will be placed on shelf B.
 Only one shelf can be selected at one time.
 
 $$
@@ -90,7 +90,7 @@ B = (S \cdot Y)
 $$
 
 
-|$$Y$$| $$S$$ | $$\overline{S}$$ | $$A$$ | $$B$$ |
+|$Y$| $S$ | $\overline{S}$ | $A$ | $B$ |
 |---|---|-------|---|---|
 | 0 | 0 |   1   | 0 | 0 |
 | 0 | 1 |   0   | 0 | 0 |
