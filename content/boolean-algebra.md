@@ -13,8 +13,8 @@ There are two states:
 - 0 for false
 
 There are three primary operations:
-- AND, multiplication (+)
-- OR, addition (.)
+- AND, multiplication (.)
+- OR, addition (+)
 - NOT, negation (~)
 
 Instead of using an abstract argument, let's use easier examples.
@@ -34,6 +34,8 @@ If we change the value of A and B, and observe the result of C, we will get this
 
 We call this table a truth table. This particular table is called the truth table for AND operation.
 
+![[gates/and.svg|AND gate symbol|140]]
+
 With the same logic, we can make truth tables for OR and NOT.
 
 > If I have a bicycle (A) OR the train is running (B), then I can go to school (C).
@@ -48,6 +50,8 @@ The truth table for OR is:
 | 1 | 0 |   1    |
 | 1 | 1 |   1    |
 
+![[gates/or.svg|OR gate symbol|140]]
+
 Lastly, we have NOT operation which is the simplest. Basically, it negates the argument.
 
 > I eat (A).
@@ -59,6 +63,8 @@ The truth table for NOT is:
 |---|-------|
 | 0 |   1   |
 | 1 |   0   |
+
+![[gates/not.svg|NOT gate symbol|140]]
 
 
 ### Algebra Laws

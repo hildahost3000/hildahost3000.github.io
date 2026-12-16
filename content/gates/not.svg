@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60" width="120" height="60" role="img">
+  <title>NOT gate</title>
+  <g fill="none" stroke="#2b2b2b" stroke-width="2" stroke-linejoin="round">
+    <path d="M40 12L74 30L40 48Z"/>
+    <path d="M18 30H40"/>
+    <circle cx="78" cy="30" r="4"/>
+    <path d="M82 30H102"/>
+  </g>
+  <g fill="#2b2b2b" font-family="sans-serif" font-size="12" text-anchor="middle">
+    <text x="10" y="34">A</text>
+    <text x="110" y="34">Y</text>
+  </g>
+</svg>

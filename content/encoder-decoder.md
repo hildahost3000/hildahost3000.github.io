@@ -18,7 +18,7 @@ Encoder is the process that we use when we choose to use 4 digits of binary numb
 
 This is the initial input on our keyboard.
 
-| D9 | D8 | D7 | D6 | D5 | D4 | D3 | D2 | D1 | D0 | Key |
+| D0 | D1 | D2 | D3 | D4 | D5 | D6 | D7 | D8 | D9 | Key |
 |----|----|----|----|----|----|----|----|----|----|------------|
 | 1  | 0  | 0  | 0  | 0  | 0  | 0  | 0  | 0  | 0  | 0          |
 | 0  | 1  | 0  | 0  | 0  | 0  | 0  | 0  | 0  | 0  | 1          |
@@ -66,6 +66,8 @@ $$
 
 In total, this 4-to-2 encoder will require 2 OR gates. 
 
+![[gates/or.svg|OR gate symbol|140]]
+
 And back to our case of 10-to-4 encoder.
 
 $$
@@ -107,19 +109,13 @@ The equations for this table is going to get long, but they are not necessarily 
 
 $$
 \begin{align*}
-a = \overline{B} \cdot \overline{D} + A \cdot \overline{C} + B \cdot C \cdot \overline{D} + \overline{A} \cdot C \cdot D \\
-
-b = \overline{A} \cdot \overline{C} \cdot \overline{D} + \overline{A} \cdot B \cdot \overline{C} + \overline{B} \cdot C \cdot D + A \cdot B \cdot \overline{C} + A \cdot \overline{B} \cdot C \\
-
-c = \overline{A} \cdot B \cdot \overline{C} + \overline{A} \cdot \overline{B} \cdot C + B \cdot \overline{C} \cdot D + A \cdot \overline{B} \cdot C \cdot D \\
-
-d = \overline{B} \cdot \overline{C} \cdot D + B \cdot \overline{C} \cdot \overline{D} + \overline{A} \cdot C \cdot D + A \cdot \overline{B} \cdot C
-
-e = \overline{A} \cdot \overline{B} \cdot D + C \cdot D + A \cdot \overline{B} \cdot \overline{D} \\
-
-f = \overline{A} \cdot \overline{B} \cdot \overline{D} + \overline{A} \cdot C \cdot D + B \cdot C \cdot \overline{D} + A \cdot \overline{C} \cdot D \\
-
-g = \overline{A} \cdot \overline{B} \cdot C + B \cdot \overline{C} \cdot D + A \cdot B \cdot \overline{C} + A \cdot \overline{B} \cdot \overline{D} \\
+a &= A + C + B \cdot D + \overline{B} \cdot \overline{D} \\
+b &= \overline{B} + \overline{C} \cdot \overline{D} + C \cdot D \\
+c &= B + \overline{C} + D \\
+d &= A + \overline{B} \cdot \overline{D} + \overline{B} \cdot C + C \cdot \overline{D} + B \cdot \overline{C} \cdot D \\
+e &= \overline{B} \cdot \overline{D} + C \cdot \overline{D} \\
+f &= A + \overline{C} \cdot \overline{D} + B \cdot \overline{C} + B \cdot \overline{D} \\
+g &= A + B \cdot \overline{C} + \overline{B} \cdot C + C \cdot \overline{D}
 \end{align*}
 $$
 

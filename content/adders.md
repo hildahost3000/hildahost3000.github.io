@@ -27,6 +27,8 @@ Carry = A \cdot B
 \end{aligned}
 $$ 
 
+![[gates/xor.svg|XOR gate symbol|140]] ![[gates/and.svg|AND gate symbol|140]]
+
 Plain and simple.
 
 ### Full Adder

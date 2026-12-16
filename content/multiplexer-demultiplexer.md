@@ -53,17 +53,25 @@ $$
 Y = (\overline{S} \cdot A) + (S \cdot B)
 $$
 
-This is the truth table for the equation. The value for A and B is for the availability of book A and B, which are always available.
+This is the truth table for the equation. The value for A and B is for the availability of book A and B: 1 if the book is available, 0 if it is not.
 
 | $$S$$ | $$\overline{S}$$ | $$A$$ | $$B$$ | $$Y$$ |
 |---|-------|---|---|---|
+| 0 |   1   | 0 | 0 | 0 |
+| 0 |   1   | 0 | 1 | 0 |
+| 0 |   1   | 1 | 0 | 1 |
 | 0 |   1   | 1 | 1 | 1 |
+| 1 |   0   | 0 | 0 | 0 |
+| 1 |   0   | 0 | 1 | 1 |
+| 1 |   0   | 1 | 0 | 0 |
 | 1 |   0   | 1 | 1 | 1 |
 
 And using the equation, we can recreate the logic using:
 - 1 OR gate
 - 2 AND gates
 - 1 NOT gate
+
+![[gates/or.svg|OR gate symbol|140]] ![[gates/and.svg|AND gate symbol|140]] ![[gates/not.svg|NOT gate symbol|140]]
 
 ### Demultiplexer (DEMUX)
 The task of choosing which shelf is a good example of a demultiplexer, in which we want to distribute a value to a destination out of many possible destinations. In computers, demultipliers are important for data routing. It is a single-input, multiple-output switch, the opposite of multipliers.
@@ -77,19 +85,23 @@ For our library case, we need to create another set of "code" to distribute the 
 Only one shelf can be selected at one time.
 
 $$
-A = (S \cdot Y)  \\
-B = (\overline{S} \cdot Y)
+A = (\overline{S} \cdot Y)  \\
+B = (S \cdot Y)
 $$
 
 
 |$$Y$$| $$S$$ | $$\overline{S}$$ | $$A$$ | $$B$$ |
 |---|---|-------|---|---|
-|1| 0 |   1   | Y | 0 | 
-|1| 1 |   0   | 0 | Y | 
+| 0 | 0 |   1   | 0 | 0 |
+| 0 | 1 |   0   | 0 | 0 |
+| 1 | 0 |   1   | 1 | 0 |
+| 1 | 1 |   0   | 0 | 1 |
 
 And using the equation, we can recreate the logic using:
 - 1 NOT gate
 - 2 AND gates
+
+![[gates/not.svg|NOT gate symbol|140]] ![[gates/and.svg|AND gate symbol|140]]
 
 ### 
 
@@ -98,3 +110,5 @@ The 2-to-1 MUX and 1-to-2 DEMUX are a simple demonstration on how we can use com
 Building on this knowledge, it is absolutely possible to build larger MUX and DEMUX such as 4, 8, 16... 1024 instead of just 2.
 
 As an abstraction, MUX and DEMUX can be represented with this logo.
+
+![[gates/mux.svg|MUX symbol|140]] ![[gates/demux.svg|DEMUX symbol|140]]

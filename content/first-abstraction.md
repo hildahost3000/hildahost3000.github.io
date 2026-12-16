@@ -23,3 +23,5 @@ In earlier materials, we talked about how we can implement logic gates with usin
 
 However, since we will move towards building more complex logic blocks, we will simplify them into just saying AND, OR, or NOT gate. We will not go to detail on the actual switches that we need to use. We will cautiously ignore the physical implementation for now, and abstract these gates using diagram.
 
+![[gates/and.svg|AND gate symbol|140]] ![[gates/or.svg|OR gate symbol|140]] ![[gates/not.svg|NOT gate symbol|140]]
+

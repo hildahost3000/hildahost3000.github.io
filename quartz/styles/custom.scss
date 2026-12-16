@@ -1,3 +1,8 @@
 @use "./base.scss";
 
 // put your custom CSS here!
+
+// Gate symbols are drawn in dark ink, so flip them in dark mode.
+:root[saved-theme="dark"] img[src*="gates/"] {
+  filter: invert(1);
+}

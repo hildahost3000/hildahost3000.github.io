@@ -8,6 +8,8 @@ The operation is also very simple. There are 4 states determined based on S and 
 
 ### SR Latch Using NOR Gates
 
+![[gates/nor.svg|NOR gate symbol|140]]
+
 | S (Set) | R (Reset) | Q (Output) | Q̅ (Complement) | State         |
 | ------- | --------- | ---------- | --------------- | ------------- |
 | 0       | 0         | Q (hold)   | Q̅ (hold)       | Hold          |
@@ -18,6 +20,8 @@ The operation is also very simple. There are 4 states determined based on S and 
 The "Invalid" state occurs when both inputs are 1, causing both outputs to be 0, which is not allowed since Q and Q̅ should always be complements.
 
 ### SR Latch Using NAND Gates
+
+![[gates/nand.svg|NAND gate symbol|140]]
 
 | S (Set) | R (Reset) | Q (Output) | Q̅ (Complement) | State        |
 |---------|-----------|------------|----------------|--------------|
