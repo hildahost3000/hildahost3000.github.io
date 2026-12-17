@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8-bit computer, bit by bit</title>
+<meta name="claude:search" content="An interactive lab for learning how a computer works, in three views. Parts: click inputs on Logisim-style circuits for gates, adder, flip-flop, register, bus, counter, RAM, clock, control logic, display and address decoding, each with its truth table. 8-bit computer: step a Ben Eater style SAP-1 one tick at a time. 6502: write assembly and watch every bus cycle of a 6502 with RAM, ROM and an output port.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f8f8f9,#1d1f22);--ink:light-dark(#111214,#e9eaec);--mute:light-dark(#575b62,#9da1a8);--line:light-dark(#cdd0d5,#2e3136);--on:#ff4f00;--ont:light-dark(#b93a00,#ff7a3d);--cur:light-dark(#ffe3d6,#3a2217);
+--hi:light-dark(#00c42b,#35e862);--lo:light-dark(#0b5423,#1c6633);--z:light-dark(#2f6fed,#5b93ff);--err:light-dark(#dc1f1f,#ff5252);--led:clamp(10px,2.6vw,15px);--m:"Geist Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:700;margin:4px 0 6px;letter-spacing:-.02em}
+h2{font-size:24px;line-height:1.15;margin:40px 0 8px}
+h2.first{margin-top:20px}
+h3{font-size:18px;margin:20px 0 6px}
+p{max-width:70ch;margin:0 0 10px}
+a{color:var(--ont)}
+.mute{color:var(--mute)}
+code,.mono{font-family:var(--m)}
+.scroll{overflow-x:auto}
+button,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px}
+button,select{cursor:pointer}
+button.sel{border-color:var(--on);box-shadow:inset 0 0 0 1px var(--on);font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+.go{background:#c93f00;border-color:#c93f00;color:#fff;font-weight:600}
+.l{display:inline-block;width:var(--led);height:var(--led);border-radius:50%;background:var(--lo);flex:none}
+.l.on{background:var(--hi);box-shadow:0 0 8px var(--hi)}
+.l.z{background:var(--z)}.l.e{background:var(--err)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.tabs a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600}
+.tabs a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mute)}
+.key span{display:flex;align-items:center;gap:6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 12px}
+.bar label{display:flex;align-items:center;gap:8px;color:var(--mute)}
+.bar input[type=range]{width:120px;accent-color:var(--on);height:44px}
+table{border-collapse:collapse;width:100%}
+td,th{padding:4px 8px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
+th{font-weight:600;color:var(--mute);font-size:13px}
+tr.cur td,td.cur{background:var(--cur)}
+.what{margin-top:12px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:52px}
+.tt{width:auto}.tt td,.tt th{padding:5px 14px;text-align:center;white-space:nowrap}.tt td{font-family:var(--m)}.tt .o{border-left:2px solid var(--mute)}
+@media(max-width:480px){.tt td,.tt th{padding:5px 8px;font-size:13px}}
+.embed{--bg:light-dark(#fff,#1b1b1d);--panel:light-dark(#f5f5f5,#29292b)}
+.embed main{padding:4px 4px 16px}.embed h1,.embed h1+p{display:none}
+/* parts */
+.lab{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+.plist h3{font-size:14px;color:var(--mute);margin:14px 0 4px}.plist h3:first-child{margin-top:0}
+.plist a{display:flex;align-items:center;min-height:40px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none}
+.plist a:hover{background:var(--panel)}
+.plist a[aria-current]{background:var(--cur);font-weight:600}
+@media(max-width:820px){.lab{grid-template-columns:minmax(0,1fr)}.plist div{display:flex;flex-wrap:wrap;gap:6px}.plist a{border:1px solid var(--line);min-height:44px}}
+.bench{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+.bench svg.circ{display:block;width:100%;max-width:760px;height:auto;margin:auto}
+.circ text{font:600 15px var(--m);fill:var(--ink)}
+.circ .w{fill:none;stroke-width:3}.circ .g{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.circ [data-do]{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.bt{width:auto;border-collapse:separate;border-spacing:3px}
+.bt td,.bt th{border:0;padding:0;text-align:center}
+.bt th{text-align:left;padding-right:8px;font-size:14px;min-width:62px}
+.bt .num{padding-left:10px;font-family:var(--m);white-space:nowrap;text-align:left}
+.bit{display:inline-grid;place-items:center;width:32px;height:36px;min-height:0;padding:0;border-radius:6px;font:600 16px var(--m);background:var(--lo);color:#fff;border:2px solid transparent}
+button.bit{border-color:var(--ink)}
+.bit.on{background:var(--hi);color:#04210b}.bit.z{background:var(--z)}.bit.e{background:var(--err)}
+.bench .bt .small .bit{width:22px;height:22px;font-size:13px}
+.try{margin:0;padding-left:20px;max-width:70ch}.try li{margin:4px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;align-items:start}
+.seg{width:64px;height:104px}.seg path{fill:var(--line)}.seg path.on{fill:var(--err)}
+.pn{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+@media(max-width:480px){.bench{padding:12px}.bt{border-spacing:2px}.bt th{min-width:54px;padding-right:4px;font-size:13px}.bit{width:27px}}
+/* computer */
+.board{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);gap:12px}
+.col{display:grid;gap:12px;align-content:start}
+.m{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.m.src{outline:3px solid var(--on)}.m.dst{outline:3px dashed var(--on)}
+.m .h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font-size:14px;margin-bottom:8px}
+.m .h a{font-weight:600;color:var(--ink);text-decoration-color:var(--on);text-underline-offset:3px}
+.m .v{font-family:var(--m);color:var(--mute)}
+.leds{display:flex;gap:clamp(3px,1vw,6px);flex-wrap:wrap;align-items:center}
+.bin{font-family:var(--m);font-size:13px;color:var(--mute);margin-top:6px}
+.big{font-family:var(--m);font-size:clamp(34px,6vw,52px);line-height:1;font-weight:600;color:var(--ont)}
+.bus{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px}
+.wires{flex:1;display:flex;gap:4px;width:100%;justify-content:center}
+.wires i{width:5px;border-radius:3px;background:var(--z)}.wires i.lo{background:var(--lo)}.wires i.on{background:var(--hi)}
+.bv{font-family:var(--m)}
+@media(max-width:720px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bus{grid-column:1/-1;order:-1;flex-direction:row}.wires{height:22px}}
+.sig{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:8px}
+.s{display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--m);font-size:13px;color:var(--mute)}
+.s.on{color:var(--ink);font-weight:600}
+.ram td{white-space:nowrap}.ram{max-width:760px}
+.ram .a,.ram .d{font-family:var(--m)}
+.ram .bits{display:flex;gap:4px}
+.pcm{color:var(--ont);font-weight:600;font-size:13px}
+.isa td:first-child{font-family:var(--m)}
+/* 6502 */
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.regs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.list{max-height:430px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;position:relative}
+.list td{font:14px/1.5 var(--m);white-space:pre;padding:2px 8px;border:0}
+.list td:nth-child(-n+2){color:var(--mute)}
+textarea{width:100%;min-height:340px;padding:12px;font:15px/1.5 var(--m);resize:vertical;white-space:pre;overflow:auto}
+#c-msg{margin:8px 0}#c-msg.bad{color:var(--err);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>8-bit computer, bit by bit</h1>
+<p class="mute">Learn each part on its own, see the parts work together as an 8-bit computer, then meet the 6502, the chip in the Apple II.</p>
+<nav class="tabs" aria-label="Views"><a href="#gates" data-v="parts">1. Parts</a><a href="#computer" data-v="computer">2. All together: 8-bit computer</a><a href="#cpu6502" data-v="cpu6502">3. The 6502</a></nav>
+<div class="key"><span><i class="l on"></i>1</span><span><i class="l"></i>0</span><span><i class="l z"></i>not connected</span><span><i class="l e"></i>conflict</span><span>The same wire colours as Logisim</span></div>
+
+<section id="v-parts">
+  <h2 class="first">Parts</h2>
+  <div class="lab">
+    <nav class="plist" id="plist" aria-label="Parts"></nav>
+    <article id="part"></article>
+  </div>
+</section>
+
+<section id="v-computer" hidden>
+<h2 class="first">All together: the 8-bit computer</h2>
+<p class="mute">Press <b>Clock tick</b> (or Space) and watch the data move. This follows Ben Eater's SAP-1 design: 16 bytes of RAM, two registers, an adder and an 8-bit bus. Click a module's name to open that part on its own.</p>
+<div class="bar">
+  <button class="go" id="tick">Clock tick</button>
+  <button id="instr">Next instruction</button>
+  <button id="run">Run</button>
+  <label>Speed <input type="range" id="hz" min="1" max="40" value="6"> <span id="hzv" class="mono">6 Hz</span></label>
+  <button id="reset">Reset</button>
+  <select id="prog" aria-label="Program">
+    <option value="fib">Program: Fibonacci</option>
+    <option value="add">Program: 28 + 14</option>
+    <option value="count">Program: count by 3 up and down</option>
+    <option value="blank">Program: empty RAM</option>
+  </select>
+</div>
+<div class="board">
+  <div class="col" id="left"></div>
+  <div class="bus"><a href="#bus">Bus</a><div class="wires" id="wires"></div><span class="bv" id="busv"></span></div>
+  <div class="col" id="right"></div>
+</div>
+<div class="what"><a href="#control"><b>Control word</b></a> <span class="mute">signals switched on for the last tick</span><div class="sig" id="sig"></div></div>
+<div class="what" id="what"></div>
+<h2>RAM: click any bit to flip it</h2>
+<p class="mute">This works like the DIP switches Ben Eater uses to program his breadboard computer. The upper 4 bits of a byte are the instruction and the lower 4 bits are the address or number it works on. The highlighted row is the one the memory address register points to.</p>
+<div class="scroll"><table class="ram"><thead><tr><th>Addr</th><th>Bits 7…0</th><th>As instruction</th><th>As number</th><th></th></tr></thead><tbody id="ram"></tbody></table></div>
+<h2>How to read it</h2>
+<div class="two">
+  <div>
+    <p><b>One clock tick is one micro-step.</b> Each instruction takes 5 steps, T0 to T4. Every instruction starts the same way: in T0 the program counter's value goes into the memory address register, and in T1 that RAM byte goes into the instruction register and the counter adds 1. Then T2–T4 carry out the instruction itself.</p>
+    <p><b>Solid orange outline</b>: the module that put its value on the bus. <b>Dashed outline</b>: the modules that changed on this tick.</p>
+    <p><b>Flags</b>: C (carry) turns on when an addition goes past 255. Z (zero) turns on when the result is 0. JC and JZ jump only when their flag is on.</p>
+  </div>
+  <table class="isa"><thead><tr><th>Bits</th><th>Instruction</th><th>What it does</th></tr></thead><tbody id="isa"></tbody></table>
+</div>
+</section>
+
+<section id="v-cpu6502" hidden>
+<h2 class="first">The 6502</h2>
+<p class="mute">Here the whole CPU is one chip, and you build the computer around it. The wiring follows Ben Eater's 6502 breadboard computer: RAM, ROM and a 6522 chip whose port B drives 8 LEDs. One tick is one clock cycle, and the 6502 uses the bus on every cycle.</p>
+<div class="bar">
+  <button class="go" id="c-tick">Clock tick</button>
+  <button id="c-instr">Next instruction</button>
+  <button id="c-run">Run</button>
+  <label>Speed <input type="range" id="c-hz" min="1" max="200" value="20"> <span id="c-hzv" class="mono">20 Hz</span></label>
+  <button id="c-reset">Reset</button>
+  <select id="c-prog" aria-label="6502 program"></select>
+</div>
+<div class="two">
+  <div class="m"><div class="h"><a href="#decode">Address bus</a><span class="v" id="c-av"></span></div><div class="leds" id="c-al"></div></div>
+  <div class="m"><div class="h"><a href="#bus">Data bus</a><span class="v" id="c-dv"></span></div><div class="leds" id="c-dl"></div></div>
+</div>
+<div class="chips" id="c-chips"></div>
+<div class="what" id="c-what" style="margin:0 0 12px"></div>
+<div class="regs" id="c-regs"></div>
+<div class="two">
+  <div><h3>Program in ROM</h3><div class="list" id="c-list"></div></div>
+  <div>
+    <h3>Last bus cycles</h3><div class="list" id="c-log"></div>
+    <h3>RAM</h3><div class="list" id="c-mem"></div>
+  </div>
+</div>
+<h2>Write your own program</h2>
+<p class="mute">All the documented 6502 instructions work. Use <code>label:</code> for a place in the program, <code>name = $00</code> for a constant, <code>#5</code> for a number and <code>$10</code> for an address. Write to <code>$6000</code> to light the LEDs, after setting <code>$6002</code> to <code>$FF</code> (all pins are outputs). <code>BRK</code> stops this simulator; on a real chip it triggers an interrupt.</p>
+<textarea id="c-src" spellcheck="false" autocapitalize="off" aria-label="6502 assembly program"></textarea>
+<div id="c-msg" role="status"></div>
+<button class="go" id="c-asm">Assemble and load</button>
+<h2>How similar are the two computers?</h2>
+<p>Very. Both repeat the same fetch, decode, execute loop, with a program counter, an instruction register, an ALU, flags and an 8-bit data bus. The 6502 has more of everything.</p>
+<div class="scroll"><table id="cmp"><thead><tr><th></th><th>8-bit breadboard computer</th><th>6502</th></tr></thead><tbody></tbody></table></div>
+</section>
+</main>
+<script>
+{
+// ---------- gate-level engine ----------
+const GF={and:(a,b)=>a&b,or:(a,b)=>a|b,xor:(a,b)=>a^b,nand:(a,b)=>1-(a&b),nor:(a,b)=>1-(a|b),not:a=>1-a};
+// c: [id,type,x,y,label]   w: [from,'to.pin',midX | [[x,y]...]]
+function settle(C,v){
+ for(let n=0;n<60;n++){let ch=false;
+  for(const[id,t]of C.c){if(t==='in')continue;
+   const i=C.w.filter(w=>w[1].split('.')[0]===id).sort((a,b)=>a[1]<b[1]?-1:1).map(w=>v[w[0]]);
+   const r=t==='out'?i[0]:t==='dl'?(i[1]?i[0]:v[id]??0):GF[t](...i);
+   if(r!==v[id]){v[id]=r;ch=true}}
+  if(!ch)return v}
+ return v}
+const CIRC={
+ fa:{h:290,c:[['A','in',40,50],['B','in',40,100],['Cin','in',40,170],['x1','xor',170,60],['x2','xor',340,70],['a2','and',340,170],['a1','and',340,240],['o','or',450,205],['Sum','out',560,70],['Cout','out',560,205]],
+  w:[['A','x1.0'],['A','a1.0',110],['B','x1.1',140],['B','a1.1',85],['x1','x2.0'],['x1','a2.0',260],['Cin','x2.1',300],['Cin','a2.1',320],['a2','o.0',420],['a1','o.1',420],['x2','Sum.0'],['o','Cout.0']]},
+ sr:{h:290,c:[['R','in',60,70],['S','in',60,230],['q','nor',300,80],['n','nor',300,220],['Q','out',520,80],['Q̅','out',520,220]],
+  w:[['R','q.0'],['n','q.1',[[400,220],[400,165],[280,165],[280,90]]],['q','n.0',[[380,80],[380,135],[260,135],[260,210]]],['S','n.1'],['q','Q.0'],['n','Q̅.0']]},
+ dl:{h:290,c:[['D','in',40,60],['EN','in',40,150],['i','not',120,60],['r','and',230,70],['s','and',230,230],['q','nor',360,80],['n','nor',360,220],['Q','out',540,80],['Q̅','out',540,220]],
+  w:[['D','i.0'],['D','s.1',80],['i','r.0'],['EN','r.1',190],['EN','s.0',190],['r','q.0',320],['s','n.1'],['n','q.1',[[460,220],[460,165],[340,165],[340,90]]],['q','n.0',[[440,80],[440,135],[320,135],[320,210]]],['q','Q.0'],['n','Q̅.0']]},
+ ff:{h:260,c:[['D','in',40,70],['CLK','in',40,190],['i','not',110,190],['m','dl',220,70,'D latch 1'],['s','dl',400,70,'D latch 2'],['Q','out',570,70]],
+  w:[['D','m.0'],['CLK','i.0'],['i','m.1',190],['m','s.0'],['CLK','s.1',[[80,190],[80,235],[375,235],[375,120]]],['s','Q.0']]},
+ clk:{h:330,c:[['AUTO','in',70,50],['SEL','in',70,130],['MAN','in',70,210],['HLT','in',70,290],['a1','and',230,60],['i','not',140,180],['a2','and',230,190],['o','or',340,120],['h','not',340,290],['a3','and',460,130],['CLK','out',570,130]],
+  w:[['AUTO','a1.0'],['SEL','a1.1',170],['SEL','i.0',110],['i','a2.0'],['MAN','a2.1',200],['a1','o.0',310],['a2','o.1',310],['HLT','h.0'],['o','a3.0'],['h','a3.1',430],['a3','CLK.0']]},
+ dec:{h:330,c:[['A15','in',60,50],['A14','in',60,140],['A13','in',60,230],['PHI2','in',60,300],['n1','nand',150,50],['n2','nand',330,110],['n3','nand',330,180],['ROM CE̅','out',470,50],['RAM CS̅','out',470,110],['RAM OE̅','out',470,145],['VIA CS2̅','out',470,180],['VIA CS1','out',470,230]],
+  w:[['A15','n1.0',105],['A15','n1.1',105],['n1','ROM CE̅.0'],['n1','n2.0',270],['PHI2','n2.1',300],['n1','n3.0',250],['A14','n3.1',225],['n2','RAM CS̅.0'],['A14','RAM OE̅.0',430],['n3','VIA CS2̅.0'],['A13','VIA CS1.0']]}
+};
+for(const g of Object.keys(GF))CIRC['g_'+g]={h:160,c:[['A','in',120,g==='not'?80:50],...(g==='not'?[]:[['B','in',120,110]]),['g',g,290,80],['Out','out',470,80]],w:[['A','g.0',220],...(g==='not'?[]:[['B','g.1',220]]),['g','Out.0']]};
+
+// ---------- 8-bit computer (SAP-1) ----------
+const OPC={NOP:0,LDA:1,ADD:2,SUB:3,STA:4,LDI:5,JMP:6,JC:7,JZ:8,OUT:14,HLT:15};
+const NAME=Object.fromEntries(Object.entries(OPC).map(([k,v])=>[v,k]));
+const ARG=new Set([1,2,3,4,5,6,7,8]);
+const SIG=[['HLT','stop the clock'],['MI','memory address register in'],['RI','RAM in (write)'],['RO','RAM out'],['IO','instruction register out (lower 4 bits)'],['II','instruction register in'],['AI','A register in'],['AO','A register out'],['EO','ALU result out'],['SU','ALU subtracts'],['BI','B register in'],['OI','output register in'],['CE','program counter + 1'],['CO','program counter out'],['J','program counter in (jump)'],['FI','flags in']];
+const PROGS={
+ fib:{0:'LDI 1',1:'STA 14',2:'LDI 0',3:'OUT',4:'ADD 14',5:'STA 15',6:'LDA 14',7:'STA 13',8:'LDA 15',9:'STA 14',10:'LDA 13',11:'JC 0',12:'JMP 3'},
+ add:{0:'LDA 14',1:'ADD 15',2:'OUT',3:'HLT',14:28,15:14},
+ count:{0:'OUT',1:'ADD 15',2:'JC 4',3:'JMP 0',4:'SUB 15',5:'OUT',6:'JZ 0',7:'JMP 4',15:3},
+ blank:{}
+};
+const asm=p=>Array.from({length:16},(_,i)=>{const x=p[i];if(x==null)return 0;if(typeof x==='number')return x;const[o,a=0]=x.split(' ');return OPC[o]<<4|+a});
+const S={ram:asm(PROGS.fib)};
+const reset=()=>Object.assign(S,{pc:0,mar:0,ir:0,a:0,b:0,out:0,step:0,c:false,z:false,halted:false,ticks:0,last:null});
+reset();
+const ctrl=(ir,t,C,Z)=>{
+ if(t===0)return['MI','CO'];
+ if(t===1)return['RO','II','CE'];
+ const M={1:[['IO','MI'],['RO','AI']],2:[['IO','MI'],['RO','BI'],['EO','AI','FI']],3:[['IO','MI'],['RO','BI'],['EO','AI','SU','FI']],4:[['IO','MI'],['AO','RI']],5:[['IO','AI']],6:[['IO','J']],7:C?[['IO','J']]:[],8:Z?[['IO','J']]:[],14:[['AO','OI']],15:[['HLT']]};
+ return(M[ir>>4]||[])[t-2]||[]};
+const alu=sub=>{const r=sub?S.a+((~S.b)&255)+1:S.a+S.b;return{v:r&255,c:r>255}};
+function tick(){
+ if(S.halted)return;
+ const t=S.step,ir=S.ir,cw=ctrl(ir,t,S.c,S.z),has=s=>cw.includes(s),A=alu(has('SU'));
+ let bus=null,src=null;
+ if(has('CO')){bus=S.pc;src='pc'}else if(has('RO')){bus=S.ram[S.mar];src='ram'}else if(has('IO')){bus=S.ir&15;src='ir'}else if(has('AO')){bus=S.a;src='a'}else if(has('EO')){bus=A.v;src='alu'}
+ const b=bus??0,dst=[];
+ if(has('RI')){S.ram[S.mar]=b;dst.push('ram')}
+ if(has('MI')){S.mar=b&15;dst.push('mar')}
+ if(has('II')){S.ir=b;dst.push('ir')}
+ if(has('AI')){S.a=b;dst.push('a')}
+ if(has('BI')){S.b=b;dst.push('b')}
+ if(has('OI')){S.out=b;dst.push('out')}
+ if(has('FI')){S.c=A.c;S.z=A.v===0;dst.push('flags')}
+ if(has('J')){S.pc=b&15;dst.push('pc')}
+ if(has('CE')){S.pc=(S.pc+1)&15;dst.push('pc')}
+ if(has('HLT'))S.halted=true;
+ S.step=(t+1)%5;S.ticks++;
+ S.last={cw,bus,src,dst,t,ir};
+}
+
+// ---------- 6502 ----------
+const MODES={
+ ADC:'imm69 zp65 zpx75 abs6D absx7D absy79 indx61 indy71',AND:'imm29 zp25 zpx35 abs2D absx3D absy39 indx21 indy31',
+ ASL:'acc0A zp06 zpx16 abs0E absx1E',BIT:'zp24 abs2C',CMP:'immC9 zpC5 zpxD5 absCD absxDD absyD9 indxC1 indyD1',
+ CPX:'immE0 zpE4 absEC',CPY:'immC0 zpC4 absCC',DEC:'zpC6 zpxD6 absCE absxDE',INC:'zpE6 zpxF6 absEE absxFE',
+ EOR:'imm49 zp45 zpx55 abs4D absx5D absy59 indx41 indy51',JMP:'abs4C ind6C',JSR:'abs20',
+ LDA:'immA9 zpA5 zpxB5 absAD absxBD absyB9 indxA1 indyB1',LDX:'immA2 zpA6 zpyB6 absAE absyBE',LDY:'immA0 zpA4 zpxB4 absAC absxBC',
+ LSR:'acc4A zp46 zpx56 abs4E absx5E',ORA:'imm09 zp05 zpx15 abs0D absx1D absy19 indx01 indy11',
+ ROL:'acc2A zp26 zpx36 abs2E absx3E',ROR:'acc6A zp66 zpx76 abs6E absx7E',
+ SBC:'immE9 zpE5 zpxF5 absED absxFD absyF9 indxE1 indyF1',STA:'zp85 zpx95 abs8D absx9D absy99 indx81 indy91',STX:'zp86 zpy96 abs8E',STY:'zp84 zpx94 abs8C',
+ BPL:'rel10',BMI:'rel30',BVC:'rel50',BVS:'rel70',BCC:'rel90',BCS:'relB0',BNE:'relD0',BEQ:'relF0',
+ BRK:'imp00',RTI:'imp40',RTS:'imp60',PHP:'imp08',PLP:'imp28',PHA:'imp48',PLA:'imp68',DEY:'imp88',TAY:'impA8',INY:'impC8',INX:'impE8',
+ CLC:'imp18',SEC:'imp38',CLI:'imp58',SEI:'imp78',TYA:'imp98',CLV:'impB8',CLD:'impD8',SED:'impF8',TXA:'imp8A',TXS:'imp9A',TAX:'impAA',TSX:'impBA',DEX:'impCA',NOP:'impEA'};
+const OPS={},ENC={};
+for(const[m,s]of Object.entries(MODES)){ENC[m]={};for(const e of s.split(' ')){const k=e.slice(0,-2),c=parseInt(e.slice(-2),16);ENC[m][k]=c;OPS[c]=[m,k]}}
+const LEN={imp:1,acc:1,imm:2,zp:2,zpx:2,zpy:2,rel:2,indx:2,indy:2,abs:3,absx:3,absy:3,ind:3};
+const BR={BPL:[128,0],BMI:[128,1],BVC:[64,0],BVS:[64,1],BCC:[1,0],BCS:[1,1],BNE:[2,0],BEQ:[2,1]};
+
+function make6502(rd,wr){
+ const r={a:0,x:0,y:0,s:0,pc:0,p:0x24,ir:null,stop:null,at:null};
+ const F=(m,on)=>{r.p=on?r.p|m:r.p&~m},C=()=>r.p&1,nz=v=>(F(2,v===0),F(128,v&128),v);
+ function*R(a,why,sync){const v=rd(a);yield{a,v,rw:1,why,sync:!!sync};return v}
+ function*W(a,v,why){wr(a,v);yield{a,v,rw:0,why}}
+ function*N(why){const v=yield*R(r.pc,why);r.pc=(r.pc+1)&65535;return v}
+ function*push(v,why){yield*W(256+r.s,v,why);r.s=(r.s-1)&255}
+ function*pull(why){r.s=(r.s+1)&255;return yield*R(256+r.s,why)}
+ function*idx(base,i,kind){const a=(base+i)&65535;if(((a^base)&0xff00)||kind!=='r')yield*R((base&0xff00)|(a&255),'extra read while the address is being fixed');return a}
+ function*ea(mode,kind){
+  if(mode[0]==='z'){const b=yield*N('read the zero-page address');if(mode==='zp')return b;yield*R(b,'extra read while adding the index');return(b+(mode==='zpx'?r.x:r.y))&255}
+  if(mode.startsWith('abs')){const lo=yield*N('read the low half of the address'),hi=yield*N('read the high half of the address'),b=hi<<8|lo;return mode==='abs'?b:yield*idx(b,mode==='absx'?r.x:r.y,kind)}
+  const z=yield*N('read the pointer address');
+  if(mode==='indx'){yield*R(z,'extra read while adding X');const p=(z+r.x)&255,lo=yield*R(p,'read the low half of the pointer'),hi=yield*R((p+1)&255,'read the high half of the pointer');return hi<<8|lo}
+  const lo=yield*R(z,'read the low half of the pointer'),hi=yield*R((z+1)&255,'read the high half of the pointer');return yield*idx(hi<<8|lo,r.y,kind)}
+ const adc=v=>{const t=r.a+v+C();let o=t&255,c=t>255;
+  F(64,~(r.a^v)&(r.a^t)&128);
+  if(r.p&8){let l=(r.a&15)+(v&15)+C(),h=(r.a>>4)+(v>>4);if(l>9){l+=6;h++}if(h>9)h+=6;c=h>15;nz(o);o=(h<<4|l&15)&255;r.a=o}else r.a=nz(o);
+  F(1,c)};
+ const sbc=v=>{const a=r.a,bo=1-C(),t=a-v-bo;F(64,(a^v)&(a^t)&128);nz(t&255);let o=t&255;
+  if(r.p&8){let l=(a&15)-(v&15)-bo,h=(a>>4)-(v>>4);if(l<0){l-=6;h--}if(h<0)h-=6;o=((h<<4)|(l&15))&255}
+  r.a=o;F(1,t>=0)};
+ const cmp=(q,v)=>{F(1,q>=v);nz((q-v)&255)};
+ const RD={ADC:adc,SBC:sbc,AND:v=>r.a=nz(r.a&v),ORA:v=>r.a=nz(r.a|v),EOR:v=>r.a=nz(r.a^v),LDA:v=>r.a=nz(v),LDX:v=>r.x=nz(v),LDY:v=>r.y=nz(v),CMP:v=>cmp(r.a,v),CPX:v=>cmp(r.x,v),CPY:v=>cmp(r.y,v),BIT:v=>{F(2,!(r.a&v));F(128,v&128);F(64,v&64)}};
+ const MW={ASL:v=>(F(1,v&128),nz(v<<1&255)),LSR:v=>(F(1,v&1),nz(v>>1)),ROL:v=>{const c=C();F(1,v&128);return nz((v<<1|c)&255)},ROR:v=>{const c=C();F(1,v&1);return nz(v>>1|c<<7)},INC:v=>nz((v+1)&255),DEC:v=>nz((v-1)&255)};
+ const ST={STA:()=>r.a,STX:()=>r.x,STY:()=>r.y};
+ const IM={TAX:()=>r.x=nz(r.a),TAY:()=>r.y=nz(r.a),TXA:()=>r.a=nz(r.x),TYA:()=>r.a=nz(r.y),TSX:()=>r.x=nz(r.s),TXS:()=>r.s=r.x,INX:()=>r.x=nz((r.x+1)&255),INY:()=>r.y=nz((r.y+1)&255),DEX:()=>r.x=nz((r.x-1)&255),DEY:()=>r.y=nz((r.y-1)&255),CLC:()=>F(1,0),SEC:()=>F(1,1),CLI:()=>F(4,0),SEI:()=>F(4,1),CLV:()=>F(64,0),CLD:()=>F(8,0),SED:()=>F(8,1),NOP(){}};
+ function*run(){
+  for(let i=0;i<2;i++)yield*R(r.pc,'reset: the CPU gets ready');
+  for(let i=0;i<3;i++){yield*R(256+r.s,'reset: the CPU gets ready');r.s=(r.s-1)&255}
+  const l=yield*R(0xfffc,'reset: read where the program starts (low half)'),h=yield*R(0xfffd,'reset: read where the program starts (high half)');r.pc=h<<8|l;
+  for(;;){
+   const at=r.pc,prev=r.at;r.at=at;
+   if(prev===at&&r.ir===0x4c)r.stop='loop';
+   const op=yield*N2();const o=OPS[op];
+   if(!o){r.stop='bad';return}
+   const[m,k]=o;
+   if(m==='BRK'){r.stop='brk';return}
+   if(BR[m]){const d=yield*N('read how far to branch'),[f,w]=BR[m];
+    if(!!(r.p&f)===!!w){yield*R(r.pc,'branch taken: work out the new address');const t=(r.pc+(d<128?d:d-256))&65535;if((t^r.pc)&0xff00)yield*R((r.pc&0xff00)|(t&255),'branch crosses a page: one extra cycle');r.pc=t}}
+   else if(m==='JSR'){const lo=yield*N('read the low half of the address');yield*R(256+r.s,'look at the stack');yield*push(r.pc>>8,'push the return address (high half)');yield*push(r.pc&255,'push the return address (low half)');const hi=yield*R(r.pc,'read the high half of the address');r.pc=hi<<8|lo}
+   else if(m==='JMP'){const lo=yield*N('read the low half of the address'),hi=yield*N('read the high half of the address');let a=hi<<8|lo;if(k==='ind'){const l2=yield*R(a,'read the low half of the target'),h2=yield*R((a&0xff00)|((a+1)&255),'read the high half of the target');a=h2<<8|l2}r.pc=a}
+   else if(k==='imm')RD[m](yield*N('read the number'));
+   else if(k==='acc'){yield*R(r.pc,'work inside the CPU');r.a=MW[m](r.a)}
+   else if(k==='imp'){
+    yield*R(r.pc,'work inside the CPU');
+    if(IM[m])IM[m]();
+    else if(m==='PHA')yield*push(r.a,'push A onto the stack');
+    else if(m==='PHP')yield*push(r.p|0x30,'push the flags onto the stack');
+    else{yield*R(256+r.s,'look at the stack');
+     if(m==='PLA')r.a=nz(yield*pull('pull A from the stack'));
+     else if(m==='PLP')r.p=(yield*pull('pull the flags from the stack'))&0xef|0x20;
+     else{if(m==='RTI')r.p=(yield*pull('pull the flags from the stack'))&0xef|0x20;
+      const lo=yield*pull('pull the return address (low half)'),hi=yield*pull('pull the return address (high half)');r.pc=hi<<8|lo;
+      if(m==='RTS'){yield*R(r.pc,'step past the JSR');r.pc=(r.pc+1)&65535}}}}
+   else if(ST[m]){const a=yield*ea(k,'w');yield*W(a,ST[m](),'store '+m[2])}
+   else if(RD[m]){const a=yield*ea(k,'r');RD[m](yield*R(a,'read the value'))}
+   else{const a=yield*ea(k,'m'),v=yield*R(a,'read the value');yield*W(a,v,'write the old value back while calculating');const n=MW[m](v);yield*W(a,n,'write the new value')}
+  }}
+ function*N2(){const v=rd(r.pc),a=r.pc;r.ir=v;r.pc=(r.pc+1)&65535;yield{a,v,rw:1,why:'fetch the next instruction',sync:true};return v}
+ const g=run();
+ return{r,tick:()=>g.next().value};
+}
+
+function assemble(src){
+ const L=src.split('\n'),sym={},out=[],org=0x8000,HX=/^\$[0-9a-f]+$/i;
+ const ev=(e,pass,n)=>{e=e.trim();
+  if(e[0]==='<')return ev(e.slice(1),pass,n)&255;
+  if(e[0]==='>')return ev(e.slice(1),pass,n)>>8;
+  const pm=e.match(/^(.+?)\s*([+-])\s*([^+-]+)$/);if(pm){const a=ev(pm[1],pass,n),b=ev(pm[3],pass,n);return pm[2]==='+'?a+b:a-b}
+  if(HX.test(e))return parseInt(e.slice(1),16);if(/^%[01]+$/.test(e))return parseInt(e.slice(1),2);if(/^\d+$/.test(e))return+e;
+  if(/^'.'$/.test(e))return e.charCodeAt(1);
+  if(Object.hasOwn(sym,e.toLowerCase()))return sym[e.toLowerCase()];
+  if(/^[a-z_]\w*$/i.test(e)){if(pass===1)return NaN;throw n+`there is no label or name called "${e}"`}
+  throw n+`"${e}" is not a number or a name`};
+ let code=[];
+ try{
+ for(let pass=1;pass<=2;pass++){let pc=org;code=[];out.length=0;
+  L.forEach((raw,i)=>{const n=`Line ${i+1}: `;let t=raw.replace(/;.*/,'').trim(),b=[];const at=pc;
+   let m;
+   if(m=t.match(/^([a-z_]\w*)\s*=\s*(.+)$/i)){sym[m[1].toLowerCase()]=ev(m[2],pass,n);out.push({raw,at:null,b});return}
+   if(m=t.match(/^([a-z_]\w*):\s*(.*)$/i)){const k=m[1].toLowerCase();if(pass===1){if(Object.hasOwn(sym,k))throw n+`"${m[1]}" is used twice`;sym[k]=pc}t=m[2]}
+   if(t){const[,mn0,arg0]=t.match(/^(\S+)\s*(.*)$/),mn=mn0.toUpperCase(),arg=arg0.trim();
+    if(mn==='.BYTE')b=arg.split(',').map(x=>ev(x,pass,n)&255);
+    else{const E=Object.hasOwn(ENC,mn)&&ENC[mn];if(!E)throw n+`"${mn0}" is not a 6502 instruction`;
+     let k,v=0,z='',x;
+     if(!arg)k=E.imp!=null?'imp':'acc';
+     else if(/^a$/i.test(arg)&&E.acc!=null)k='acc';
+     else if(arg[0]==='#'){k='imm';v=ev(arg.slice(1),pass,n)}
+     else if(x=arg.match(/^\((.+),\s*x\)$/i)){k='indx';v=ev(x[1],pass,n)}
+     else if(x=arg.match(/^\((.+)\)\s*,\s*y$/i)){k='indy';v=ev(x[1],pass,n)}
+     else if(x=arg.match(/^\((.+)\)$/)){k='ind';v=ev(x[1],pass,n)}
+     else{if(x=arg.match(/^(.+?)\s*,\s*([xy])$/i)){z=x[2].toLowerCase();v=ev(x[1],pass,n)}else v=ev(arg,pass,n);
+      if(E.rel!=null)k='rel';else{const zp='zp'+z;
+       // the size chosen in pass 1 must hold in pass 2
+       const small=pass===1?v<256:L['s'+i];if(pass===1)L['s'+i]=small;
+       k=small&&E[zp]!=null?zp:E['abs'+z]!=null?'abs'+z:zp}}
+     if(E[k]==null)throw n+`${mn} cannot be used that way`;
+     b=[E[k]];
+     if(pass===2){
+      if(k==='rel'){const d=v-(pc+2);if(d<-128||d>127)throw n+'the branch target is too far away (limit about 127 bytes)';b.push(d&255)}
+      else if(LEN[k]===2){if(v<0||v>255)throw n+`${v} does not fit in one byte (0 to 255)`;b.push(v)}
+      else if(LEN[k]===3){if(v<0||v>65535)throw n+'the address is too big';b.push(v&255,v>>8)}
+     }else while(b.length<LEN[k])b.push(0)}}
+   code.push(...b);pc+=b.length;if(pc>0xfffa)throw n+'the program does not fit in ROM';
+   out.push({raw,at:b.length?at:null,b})})}
+ }catch(e){if(typeof e==='string')return{err:e};throw e}
+ return{code,list:out};
+}
+const P65={
+fib:['Fibonacci',`PORTB = $6000     ; LEDs
+DDRB  = $6002     ; pin directions
+next  = $00       ; a byte in RAM
+
+        LDA #$FF
+        STA DDRB  ; all 8 pins are outputs
+restart:
+        LDA #1
+        STA next
+        LDA #0
+loop:
+        STA PORTB ; show the number
+        CLC
+        ADC next  ; A = this + next
+        LDY next
+        STA next
+        TYA
+        BCC loop  ; repeat until it passes 255
+        JMP restart`],
+led:['Moving lights',`        LDA #$FF
+        STA $6002 ; all 8 pins are outputs
+        LDA #$50
+        STA $6000
+loop:
+        ROR A     ; move every bit one place right
+        STA $6000
+        JMP loop`],
+mul:['6 × 7 with a loop',`PORTB = $6000
+DDRB  = $6002
+
+        LDA #$FF
+        STA DDRB
+        LDA #0
+        LDX #6    ; go round 6 times
+loop:
+        CLC
+        ADC #7
+        DEX
+        BNE loop  ; X is not 0 yet
+        STA PORTB ; shows 42
+done:
+        JMP done`],
+sub:['Subroutine and stack',`PORTB = $6000
+DDRB  = $6002
+
+        LDX #$FF
+        TXS       ; the stack starts at $01FF
+        LDA #$FF
+        STA DDRB
+        LDA #3
+loop:
+        JSR double ; the return address goes on the stack
+        STA PORTB
+        CMP #96
+        BNE loop
+done:
+        JMP done
+
+double:
+        ASL A     ; A = A x 2
+        RTS`]};
+const BEN=a=>a>=0x8000?'rom':a>=0x6000?'via':a<0x4000?'ram':null;
+const APPLE=[[0,0xff,'zero page RAM'],[0x100,0x1ff,'the stack'],[0x200,0x3ff,'input buffer and system RAM'],[0x400,0x7ff,'text screen: a byte here is a character on the TV'],[0x800,0x1fff,'program RAM'],[0x2000,0x3fff,'high-resolution graphics page 1'],[0x4000,0x5fff,'high-resolution graphics page 2'],[0x6000,0xbfff,'program RAM'],[0xc000,0xc00f,'the keyboard'],[0xc010,0xc01f,'clear the keyboard strobe'],[0xc020,0xc02f,'cassette output'],[0xc030,0xc03f,'the speaker: touching this address clicks it'],[0xc040,0xc04f,'game port strobe'],[0xc050,0xc057,'graphics mode switches'],[0xc058,0xc07f,'game port'],[0xc080,0xc0ff,'expansion slot registers'],[0xc100,0xcfff,'expansion card ROM'],[0xd000,0xffff,'ROM: BASIC and the Monitor']];
+const $=id=>document.getElementById(id);
+const bin=(v,n=8)=>v.toString(2).padStart(n,'0'),hex=(v,n=2)=>v.toString(16).toUpperCase().padStart(n,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const K=n=>Array.from({length:n},(_,i)=>n-1-i);
+const leds=(v,n)=>K(n).map(k=>`<i class="l${(v>>k)&1?' on':''}"></i>`).join('');
+const cls=b=>b===1?' on':b==='z'?' z':b==='e'?' e':'';
+const bitBtn=(b,act,label)=>`<button class="bit${cls(b)}" data-do="${act}" aria-label="${label}, now ${b}">${b}</button>`;
+const bitDot=b=>`<span class="bit${cls(b)}">${b==='z'?'–':b==='e'?'!':b}</span>`;
+const rowB=(name,v,n,act,num)=>`<tr><th>${name}</th>${K(n).map(k=>`<td>${bitBtn((v>>k)&1,act+':'+k,name+' bit '+k)}</td>`).join('')}<td class="num">${num??v}</td></tr>`;
+const rowD=(name,arr,num='')=>`<tr><th>${name}</th>${arr.map(b=>`<td>${bitDot(b)}</td>`).join('')}<td class="num">${num}</td></tr>`;
+const arr=(v,n)=>K(n).map(k=>(v>>k)&1);
+const tog=(name,on,act)=>`<button class="${on?'sel':''}" aria-pressed="${!!on}" data-do="${act}">${name}: ${on?'on':'off'}</button>`;
+const wrapT=h=>`<div class="scroll"><table class="bt">${h}</table></div>`;
+let held=false;
+addEventListener('pointerdown',()=>held=true,true);
+for(const e of['pointerup','pointercancel','blur'])addEventListener(e,()=>setTimeout(()=>held=false),true);
+
+// ---------- circuit drawing ----------
+const bar=id=>id.endsWith('\u0305')?id.slice(0,-1).replace(/\S+$/,w=>`<tspan text-decoration="overline">${w}</tspan>`):id;
+const col=v=>v==null?'var(--z)':v?'var(--hi)':'var(--lo)';
+function draw(key,v,free){
+ const C=CIRC[key],by=Object.fromEntries(C.c.map(c=>[c[0],c]));
+ const outP=([,t,x,y])=>t==='in'?[x+15,y]:t==='dl'?[x+110,y]:[x+50,y];
+ const inP=([,t,x,y],p)=>t==='out'?[x-14,y]:t==='not'?[x,y]:t==='dl'?[x,y+p*50]:[x,y-10+p*20];
+ const reach={};
+ const ws=C.w.map(([f,to,m])=>{const[t,p]=to.split('.'),a=outP(by[f]),b=inP(by[t],+p);
+  let pts;if(Array.isArray(m)){pts=[a,...m,[m.at(-1)[0],b[1]],b]}else if(a[1]===b[1])pts=[a,b];else{const x=m??(a[0]+b[0])/2;pts=[a,[x,a[1]],[x,b[1]],b]}
+  (reach[f]??=[]).push(pts[1][0]);
+  return`<polyline class="w" stroke="${col(v[f])}" points="${pts.map(q=>q.join()).join(' ')}"/>`}).join('');
+ const dots=Object.entries(reach).filter(([,r])=>r.length>1).map(([f,r])=>{const mx=Math.max(...r),y=outP(by[f])[1];return[...new Set(r.filter(x=>x<mx||r.filter(q=>q===x).length>1))].map(x=>`<circle cx="${x}" cy="${y}" r="5" fill="${col(v[f])}"/>`).join('')}).join('');
+ const sh={and:'M0-20H25A20 20 0 0 1 25 20H0Z',or:'M0-20Q12 0 0 20H12Q36 20 46 0Q36-20 12-20Z',not:'M0-16L40 0L0 16Z'};
+ const gs=C.c.map(([id,t,x,y,lab])=>{
+  if(t==='in'){const lk=free&&!free.includes(id);return`<g ${lk?'':`data-do="t:${id}" role="button" tabindex="0" aria-label="Input ${id}, now ${v[id]}"`}><rect x="${x-34}" y="${y-34}" width="68" height="50" fill="transparent"/><rect x="${x-15}" y="${y-15}" width="30" height="30" rx="4" fill="${col(v[id])}" stroke="var(--ink)" stroke-width="2"/><text x="${x}" y="${y+6}" text-anchor="middle" style="fill:${v[id]?'#04210b':'#fff'}">${v[id]}</text><text x="${x}" y="${y-20}" text-anchor="middle">${id}</text></g>`}
+  if(t==='out')return`<circle cx="${x}" cy="${y}" r="14" fill="${col(v[id])}" stroke="var(--ink)" stroke-width="2"/><text x="${x}" y="${y+6}" text-anchor="middle" style="fill:${v[id]?'#04210b':'#fff'}">${v[id]}</text><text x="${x+22}" y="${y+5}">${bar(id)}</text>`;
+  if(t==='dl')return`<rect class="g" x="${x}" y="${y-25}" width="110" height="100" rx="6"/><text x="${x+8}" y="${y+5}">D</text><text x="${x+8}" y="${y+55}">EN</text><text x="${x+92}" y="${y+5}">Q</text><text x="${x+55}" y="${y-34}" text-anchor="middle">${lab}</text><text x="${x+55}" y="${y+35}" text-anchor="middle">holds ${v[id]??0}</text>`;
+  const base=t==='nand'?'and':t==='nor'||t==='xor'?'or':t,inv=/^n/.test(t),w={and:45,or:46,not:40}[base];
+  return`<g transform="translate(${x} ${y})"><path class="g" style="fill:none" d="M${w-2} 0H50"/><path class="g" d="${sh[base]}"${inv&&base!=='not'?' transform="scale(.88 1)"':''}/>${t==='xor'?'<path class="g" style="fill:none" d="M-6-20Q6 0-6 20"/>':''}${inv?`<circle class="g" cx="45" cy="0" r="5"/>`:''}</g>`}).join('');
+ return`<svg class="circ" viewBox="0 0 640 ${C.h}" role="group" aria-label="Circuit you can click">${ws}${dots}${gs}</svg>`}
+const over=h=>h.replace(/(\S+)̅/g,'<span style="text-decoration:overline">$1</span>');
+const truth=(heads,rows,cur,nin)=>`<div class="scroll"><table class="tt"><thead><tr>${heads.map((h,i)=>`<th class="${i===nin?'o':''}">${over(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr class="${i===cur?'cur':''}">${r.map((c,i)=>`<td class="${i===nin?'o':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const FA8=[0,1,2,3,4,5,6,7].map(i=>{const v=settle(CIRC.fa,{A:i>>2,B:i>>1&1,Cin:i&1});return[v.A,v.B,v.Cin,v.Cout,v.Sum]});
+const TT={
+ gates:s=>s.g!=='not'?truth(['A','B','Out'],[0,1,2,3].map(i=>[i>>1,i&1,GF[s.g](i>>1,i&1)]),s.v.A*2+s.v.B,2):truth(['A','Out'],[[0,1],[1,0]],s.v.A,1),
+ adder:s=>truth(['A','B','Cin','Cout','Sum'],FA8,s.v.A*4+s.v.B*2+s.v.Cin,3),
+ flipflop:s=>s.k==='sr'?truth(['S','R','Q','Q̅','State'],[[0,0,'Q','Q̅','hold'],[0,1,0,1,'reset'],[1,0,1,0,'set'],[1,1,0,0,'not allowed']].map(r=>r.map(c=>over(String(c)))),s.sr.S*2+s.sr.R,2)
+  :s.k==='dl'?truth(['EN','D','Q','State'],[[0,'X','Q','hold'],[1,0,0,'copy D'],[1,1,1,'copy D']],s.dl.EN?1+s.dl.D:0,2)
+  :truth(['CLK','D','Q','State'],[['↑',0,0,'copy D'],['↑',1,1,'copy D'],['0, 1 or ↓','X','Q','hold']],s.edge?s.ff.D:2,2)+'<p class="mute">↑ is the moment CLK goes from 0 to 1, and ↓ is 1 to 0.</p>',
+ alu:s=>{const b=s.sub?1-(s.b&1):s.b&1;return`<div class="two"><div><p>Preparing B, one bit</p>${truth(['Subtract','B','B used'],[[0,0,0],[0,1,1],[1,0,1],[1,1,0]],s.sub*2+(s.b&1),2)}</div><div><p>One column of the adder</p>${truth(['A','B used','Carry in','Carry out','Result'],FA8,(s.a&1)*4+b*2+s.sub,3)}</div></div><p class="mute">All eight columns follow these tables. The highlighted rows are the rightmost column.</p>`},
+ register:s=>`<div class="two"><div><p>Storing: the next clock tick</p>${truth(['Load','Clock','Stored'],[[0,'↑','no change'],[1,'↑','Data in']],s.ld,2)}</div><div><p>Sending to the bus</p>${truth(['Output enable','To bus'],[[0,'not connected'],[1,'Stored byte']],s.oe,1)}</div></div>`,
+ bus:s=>truth(['A out','B out','C out','Bus'],[0,1,2,3,4,5,6,7].map(i=>{const o=[i>>2,i>>1&1,i&1],n=['A','B','C'].filter((_,k)=>o[k]);return[...o,!n.length?'not connected':n.length===1?'value of '+n[0]:'conflict wherever '+n.join(', ')+' differ']}),s.o[0]*4+s.o[1]*2+s.o[2],3),
+ counter:s=>truth(['Jump','Count','Clock','Next value'],[[0,0,'↑','no change'],[0,1,'↑','Count + 1'],[1,'X','↑','Jump to']],s.j?2:s.ce,3),
+ ram:()=>`<p>The address table above is the decoder’s truth table: for each address, exactly one line is 1. This is the rest:</p>${truth(['Write','Row at the address','Data out'],[[0,'no change','the stored byte'],[1,'takes Data in','the new byte']],-1,1)}`,
+ clock:({v})=>truth(['SEL','AUTO','MAN','HLT','CLK'],[[1,0,'X',0,0],[1,1,'X',0,1],[0,'X',0,0,0],[0,'X',1,0,1],['X','X','X',1,0]],v.HLT?4:v.SEL?v.AUTO:2+v.MAN,4),
+ display:s=>{const d=Math.abs(s.sg&&s.d>127?s.d-256:s.d)%10;return truth(['Digit','In','a','b','c','d','e','f','g'],SEGS.map((g,i)=>[i,bin(i,4),...'abcdefg'].map((c,k)=>k<2?c:+g.includes(c))),d,2)+'<p class="mute">The highlighted row is the last digit on the display.</p>'},
+ decode:s=>{const O=['ROM CE̅','RAM CS̅','RAM OE̅','VIA CS2̅','VIA CS1'];return truth(['A15','A14','A13',...O,'Who answers a read'],[0,1,2,3,4,5,6,7].map(i=>{const v=settle(CIRC.dec,{A15:i>>2,A14:i>>1&1,A13:i&1,PHI2:s.v.PHI2});return[v.A15,v.A14,v.A13,...O.map(o=>v[o]),!v[O[0]]?'ROM':!v[O[1]]&&!v[O[2]]?'RAM':!v[O[3]]&&v[O[4]]?'6522':'nobody']}),s.a>>13,3)+`<p class="mute">This table is for PHI2 = ${s.v.PHI2}. Names with a line over them are active when 0.</p>`}
+};
+
+// ---------- parts ----------
+const SEGS=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
+const SP={a:'M14 4H50L44 12H20Z',b:'M52 6V48L44 43V14Z',c:'M52 56V98L44 90V61Z',d:'M14 100H50L44 92H20Z',e:'M12 56V98L20 90V61Z',f:'M12 6V48L20 43V14Z',g:'M15 52L21 47H43L49 52L43 57H21Z'};
+const seg=s=>`<svg class="seg" viewBox="0 0 64 104" aria-hidden="true">${Object.entries(SP).map(([k,d])=>`<path class="${s.includes(k)?'on':''}" d="${d}"/>`).join('')}</svg>`;
+const flip=(s,k,b)=>{s[k]^=1<<b};
+const PARTS=[
+{id:'gates',g:'Building blocks',n:'Logic gates',t:'A gate takes 1s and 0s in and gives one 1 or 0 out. Every other part on this page is made from these.',
+ s:{g:'and',v:{A:1,B:0}},
+ view(s){settle(CIRC['g_'+s.g],s.v);
+  return`<div class="row">${Object.keys(GF).map(g=>`<button class="${g===s.g?'sel':''}" data-do="g:${g}">${g.toUpperCase()}</button>`).join('')}</div>${draw('g_'+s.g,s.v)}`},
+ do(s,a,x){if(a==='g')s.g=x;else s.v[x]^=1},
+ tip:['Click A and B and follow the highlighted row.','Compare AND with NAND: the small circle means the output is flipped.','XOR gives 1 only when the inputs differ. The adder needs exactly that.']},
+{id:'adder',g:'Building blocks',n:'Full adder',t:'Adds three single bits: A, B and the carry coming in. Two XOR gates make the sum, and the other three gates decide whether to carry 1 to the next column.',
+ s:{v:{A:1,B:1,Cin:0}},
+ view(s){const v=settle(CIRC.fa,s.v);return draw('fa',v)+`<p style="text-align:center;margin:12px auto"><b class="mono">${v.A} + ${v.B} + ${v.Cin} = ${v.Cout*2+v.Sum}</b>, which is <b class="mono">${v.Cout}${v.Sum}</b> in binary (Cout, Sum)</p>`},
+ do(s,a,x){s.v[x]^=1},tip:['Set A and B to 1: the sum is 0 and the carry is 1, because 1 + 1 = 10 in binary.','Set all three to 1 to get 11, which is 3.'],use:'The ALU contains eight of these in a row.'},
+{id:'flipflop',g:'Building blocks',n:'Latch and flip-flop',t:'This is how a circuit remembers one bit: the output is fed back into the input, so it holds itself in place.',
+ s:{k:'sr',sr:{S:0,R:0,q:0,n:1},dl:{D:1,EN:0,q:0,n:1},ff:{D:1,CLK:0,m:0,s:0}},
+ view(s){const v=settle(CIRC[s.k],s[s.k]);
+  const msg={sr:v.S&&v.R?'S and R are both 1. Q and Q̅ are both 0, so this state is not allowed.':v.S?'Set: Q becomes 1.':v.R?'Reset: Q becomes 0.':`Both inputs are 0, and Q still holds ${v.Q}. This is memory.`,
+   dl:v.EN?'EN is 1, so the latch is open: Q copies D.':`EN is 0, so the latch is closed: Q holds ${v.Q} whatever D does.`,
+   ff:v.CLK?'CLK is 1: latch 1 is closed and latch 2 passes its value to Q. Changing D now does nothing.':'CLK is 0: latch 1 follows D, but latch 2 is closed, so Q does not change yet.'}[s.k];
+  return`<div class="row">${[['sr','SR latch'],['dl','D latch'],['ff','D flip-flop']].map(([k,n])=>`<button class="${k===s.k?'sel':''}" data-do="k:${k}">${n}</button>`).join('')}</div>${draw(s.k,v)}<p style="margin:12px 0 0">${msg}</p>`},
+ do(s,a,x){s.edge=0;if(a==='k')s.k=x;else{s[s.k][x]^=1;s.edge=s.k==='ff'&&x==='CLK'&&s.ff.CLK}},
+ tip:['SR latch: turn S on, then off. Q stays at 1. Now do the same with R.','D flip-flop: change D while CLK is 0, then turn CLK on. Q copies D only at that moment, the rising edge.'],use:'Registers, the counters and the flags are all made of flip-flops.'},
+{id:'alu',g:'Computer modules',n:'ALU (adder and subtractor)',t:'Eight full adders side by side. Each one passes its carry to the column on its left. To subtract, every bit of B is flipped and 1 is added.',
+ s:{a:60,b:18,sub:0},
+ view(s){let c=s.sub,ca=[],su=0;const bx=s.sub?(~s.b)&255:s.b;for(let i=0;i<8;i++){ca[i]=c;const t=((s.a>>i)&1)+((bx>>i)&1)+c;su|=(t&1)<<i;c=t>>1}
+  return wrapT(rowB('A',s.a,8,'a')+rowB('B',s.b,8,'b')+rowD('B used',arr(bx,8),s.sub?'flipped':'same')+rowD('Carry in',K(8).map(i=>ca[i]))+rowD('Result',arr(su,8),su))+`<div class="row">${tog('Subtract',s.sub,'sub')}<span class="row" style="margin:0">Carry ${bitDot(c)}</span><span class="row" style="margin:0">Zero ${bitDot(su===0?1:0)}</span></div><p class="mono"><b>${s.a} ${s.sub?'−':'+'} ${s.b} = ${su}</b>${!s.sub&&c?' (past 255, so it wraps round and sets carry)':s.sub&&!c?' (below 0, so it wraps round)':''}</p>`},
+ do(s,a,x){a==='sub'?s.sub^=1:flip(s,a,x)},
+ tip:['Set A to 11111111 and B to 00000001. Watch the carry travel through all eight columns.','Turn Subtract on and make A and B equal: the Zero light turns on.'],use:'It is wired to registers A and B all the time. The EO signal puts its result on the bus.'},
+{id:'register',g:'Computer modules',n:'Register',t:'Eight flip-flops sharing one clock. It stores a byte, but only when Load is on at the clock tick.',
+ s:{d:90,q:0,ld:1,oe:0},
+ view(s){return wrapT(rowB('Data in',s.d,8,'d')+rowD('Stored',arr(s.q,8),s.q)+rowD('To bus',s.oe?arr(s.q,8):K(8).map(()=>'z'),s.oe?s.q:'off'))+`<div class="row"><button class="go" data-do="clk">Clock tick</button>${tog('Load',s.ld,'ld')}${tog('Output enable',s.oe,'oe')}</div>`},
+ do(s,a,x){if(a==='clk'){if(s.ld)s.q=s.d}else if(a==='d')flip(s,'d',x);else s[a]^=1},
+ tip:['Tick once to store the byte. Turn Load off, change the input and tick again: the stored byte stays.','Turn Output enable on: the blue (disconnected) wires start carrying the stored byte.'],use:'A, B, the instruction register, the memory address register and the output are all registers. In the control word, AI means “A in” (Load) and AO means “A out” (Output enable).'},
+{id:'bus',g:'Computer modules',n:'Bus',t:'Eight shared wires that connect everything. Many modules can listen, but only one may talk at a time.',
+ s:{v:[42,7,128],o:[1,0,0],i:[0,1,0],m:'A is on the bus. Tick to copy it into B.'},
+ bus(s){return K(8).map(k=>{const d=s.v.filter((_,i)=>s.o[i]).map(v=>(v>>k)&1);return!d.length?'z':d.every(x=>x===d[0])?d[0]:'e'})},
+ view(s){const b=this.bus(s),n='ABC';
+  return wrapT([0,1,2].map(i=>rowB('Register '+n[i],s.v[i],8,'v'+i)).join('')+rowD('<b>Bus</b>',b,b.includes('e')?'conflict':b[0]==='z'?'nothing':parseInt(b.join(''),2)))+`<div class="row">${[0,1,2].map(i=>tog(n[i]+' out',s.o[i],'o:'+i)).join('')}</div><div class="row">${[0,1,2].map(i=>tog(n[i]+' in',s.i[i],'i:'+i)).join('')}</div><div class="row"><button class="go" data-do="clk">Clock tick</button></div><p>${s.m}</p>`},
+ do(s,a,x){const b=this.bus(s);s.m='';
+  if(a==='clk'){const t=[0,1,2].filter(i=>s.i[i]);
+   if(b.includes('e'))s.m='Two registers are sending different bits. On a real board this is a short circuit, so nothing is copied here.';
+   else if(b[0]==='z')s.m='Nobody is sending, so there is nothing to copy.';
+   else if(!t.length)s.m='Nobody is listening. Turn on one of the “in” switches.';
+   else{const v=parseInt(b.join(''),2);t.forEach(i=>s.v[i]=v);s.m=`Copied ${v} into ${t.map(i=>'ABC'[i]).join(' and ')}.`}}
+  else if(a[0]==='v')s.v[+a[1]]^=1<<x;else s[a][x]^=1;
+  if(a!=='clk'&&this.bus(s).includes('e'))s.m='Conflict: two registers are driving the same wires with different values.'},
+ tip:['Tick to copy A into B.','Turn on “A out” and “B out” together when they hold different numbers. The red wires are the fight that Logisim also shows in red.'],use:'Every instruction is a series of these copies: one module out, one or more modules in.'},
+{id:'counter',g:'Computer modules',n:'Program counter',t:'Counts 0, 1, 2, 3… so the computer reads its instructions in order. It can also load a new number, and that is all a jump is.',
+ s:{q:5,ce:1,j:0,d:2},
+ view(s){return wrapT(rowD('Count',arr(s.q,4),s.q)+rowD('Will flip',K(4).map(k=>!s.j&&s.ce&&((s.q&((1<<k)-1))===(1<<k)-1)?1:0))+rowB('Jump to',s.d,4,'d'))+`<div class="row"><button class="go" data-do="clk">Clock tick</button>${tog('Count (CE)',s.ce,'ce')}${tog('Jump (J)',s.j,'j')}<button data-do="clr">Clear</button></div>`},
+ do(s,a,x){if(a==='clk')s.q=s.j?s.d:s.ce?(s.q+1)&15:s.q;else if(a==='clr')s.q=0;else if(a==='d')flip(s,'d',x);else s[a]^=1},
+ tip:['Look at “Will flip” before each tick. A bit flips only when every bit to its right is 1.','Count past 15: it goes back to 0, because there are only 4 bits.','Turn Jump on and tick.'],use:'The step counter (T0 to T4) is the same circuit, reset after 5 steps.'},
+{id:'ram',g:'Computer modules',n:'RAM',t:'Sixteen registers with one address. The decoder turns the 4-bit address into 16 separate lines and switches on exactly one, so only that row is connected.',
+ s:{a:3,d:165,m:asm(PROGS.add).map((v,i)=>i===3?240:v)},
+ view(s){return wrapT(rowB('Address',s.a,4,'a')+rowB('Data in',s.d,8,'d').replace('class="num"','class="num"')+rowD('Data out',arr(s.m[s.a],8),s.m[s.a]))+`<div class="row"><button class="go" data-do="wr">Write data to address ${s.a}</button></div><div class="scroll"><table class="bt"><thead><tr><th>Address</th><th>Line</th><th colspan="8">Stored byte</th></tr></thead><tbody>${s.m.map((v,i)=>`<tr class="small ${i===s.a?'cur':''}"><th class="mono">${bin(i,4)} (${i})</th><td>${bitDot(i===s.a?1:0)}</td>${arr(v,8).map(b=>`<td>${bitDot(b)}</td>`).join('')}<td class="num">${v}</td></tr>`).join('')}</tbody></table></div>`},
+ do(s,a,x){a==='wr'?s.m[s.a]=s.d:flip(s,a,x)},
+ tip:['Click the address bits and watch the single lit line move.','Write a byte, go to another address, then come back. It is still there.'],use:'The memory address register holds the address. RO reads the row and RI writes it.'},
+{id:'clock',g:'Computer modules',n:'Clock',t:'Gives the beat that every register follows. This circuit chooses between an automatic beat and one you make by hand, and HLT stops both.',
+ s:{v:{AUTO:0,SEL:1,MAN:0,HLT:0},h:[],n:0},live:125,
+ beat(s){if(++s.n%4===0)s.v.AUTO^=1;settle(CIRC.clk,s.v);s.h.push(s.v.CLK);if(s.h.length>80)s.h.shift()},
+ view(s){settle(CIRC.clk,s.v);const p=s.h.map((b,i)=>(i?'H'+i*8+'V':'M0 ')+(b?8:40)).join('');
+  return draw('clk',s.v,['SEL','MAN','HLT'])+`<svg viewBox="0 0 640 48" style="width:100%;display:block;margin-top:8px" role="img" aria-label="Clock output over time"><path d="${p||'M0 40'}" fill="none" stroke="var(--hi)" stroke-width="3"/></svg><p class="mute" style="margin:4px 0 0">CLK over the last 10 seconds</p>`},
+ do(s,a,x){s.v[x]^=1},
+ tip:['Set SEL to 0, then click MAN on and off to make your own ticks.','Set HLT to 1: the line goes flat. The HLT instruction does exactly this.'],use:'The Clock tick button in the computer is the MAN input.'},
+{id:'control',g:'Computer modules',n:'Control logic',t:'A lookup table. The instruction, the step number and the flags go in, and the list of signals to switch on comes out. It makes no decisions beyond that.',
+ s:{op:2,t:2,c:0,z:0},
+ view(s){const on=ctrl(s.op<<4,s.t,s.c,s.z),say=Object.fromEntries(SIG);
+  return`<div class="row">${Object.entries(OPC).map(([n,o])=>`<button class="${o===s.op?'sel':''}" data-do="op:${o}">${n}</button>`).join('')}</div><div class="row">${tog('Carry flag',s.c,'c')}${tog('Zero flag',s.z,'z')}<button class="go" data-do="nx">Next step</button></div><p class="mono">in: opcode ${bin(s.op,4)} · step ${bin(s.t,3)} · C ${s.c} · Z ${s.z}</p><div class="sig">${SIG.map(([k])=>`<span class="s${on.includes(k)?' on':''}"><i class="l${on.includes(k)?' on':''}"></i>${k}</span>`).join('')}</div><h3>Truth table for ${NAME[s.op]}</h3><table><thead><tr><th>Step</th><th>Signals</th><th>What happens</th></tr></thead><tbody>${[0,1,2,3,4].map(t=>{const w=ctrl(s.op<<4,t,s.c,s.z);return`<tr class="${t===s.t?'cur':''}"><td class="mono">T${t}</td><td class="mono">${w.join(' ')||'none'}</td><td>${w.map(k=>say[k]).join('; ')||'nothing'}</td></tr>`}).join('')}</tbody></table>`},
+ do(s,a,x){if(a==='op')s.op=+x;else if(a==='nx')s.t=(s.t+1)%5;else s[a]^=1},
+ tip:['Compare ADD with SUB. Only one signal is different.','Choose JC and switch the carry flag on and off. That one change is how a computer makes a decision.','T0 and T1 never change: that is the fetch.'],use:'In Ben Eater’s build this table is stored in two EEPROM chips.'},
+{id:'display',g:'Computer modules',n:'Output display',t:'Turns a byte into decimal digits people can read. A second lookup table decides which of the seven segments, a to g, to light for each digit.',
+ s:{d:173,sg:0},
+ view(s){const n=s.sg&&s.d>127?s.d-256:s.d,d=String(Math.abs(n)).padStart(3,' ').split('');
+  return wrapT(rowB('Byte',s.d,8,'d',' '))+`<div class="row" style="background:#17080a;border-radius:10px;padding:14px;width:max-content;--line:#35151a;--err:#ff3b30">${seg(n<0?'g':'')}${d.map(c=>seg(c===' '?'':SEGS[c])).join('')}</div><div class="row">${tog('Signed numbers',s.sg,'sg')}</div><p>${s.d} as a byte${s.sg&&n<0?`, read as a signed number, is ${n} (${s.d} − 256)`:''}. The last digit, ${d[2]}, lights segments <b class="mono">${SEGS[d[2]].split('').join(' ')}</b>.</p>`},
+ do(s,a,x){a==='d'?flip(s,'d',x):s.sg^=1},
+ tip:['Turn on signed numbers. The same 8 bits now mean something different: the leftmost bit counts as −128.','Find the byte for −1. It is all ones.'],use:'The OUT instruction copies A into the output register, and this shows it.'},
+{id:'decode',g:'For the 6502',n:'Address decoding',t:'The 6502 only calls out a 16-bit address. These three NAND gates decide which chip should answer. A line over a name means it is active when 0.',
+ s:{a:0x6000,v:{PHI2:1}},
+ view(s){[15,14,13].forEach(b=>s.v['A'+b]=(s.a>>b)&1);settle(CIRC.dec,s.v);const c=BEN(s.a)==='ram'&&!s.v.PHI2?null:BEN(s.a),ap=APPLE.find(([l,h])=>s.a>=l&&s.a<=h);
+  return wrapT(`<tr><th>High</th>${[15,14,13,12,11,10,9,8].map(k=>`<td>${bitBtn((s.a>>k)&1,'a:'+k,'Address bit '+k)}</td>`).join('')}</tr><tr><th>Low</th>${K(8).map(k=>`<td>${bitBtn((s.a>>k)&1,'a:'+k,'Address bit '+k)}</td>`).join('')}</tr>`)+`<div class="row">${[0x0000,0x0400,0x6000,0x8000,0xC030,0xFFFC].map(a=>`<button class="mono ${a===s.a?'sel':''}" data-do="go:${a}">$${hex(a,4)}</button>`).join('')}</div>${draw('dec',s.v)}<p style="margin-top:12px"><b class="mono">$${hex(s.a,4)}</b> on Ben Eater’s board: <b>${{rom:'ROM answers',via:'the 6522 output chip answers',ram:'RAM answers'}[c]||'no chip answers a read'}</b>.<br>The same address on an Apple II: <b>${ap[2]}</b>.</p>`},
+ do(s,a,x){if(a==='go')s.a=+x;else if(a==='a')flip(s,'a',x);else if(x==='PHI2')s.v.PHI2^=1;else s.a^=1<<+x.slice(1)},
+ tip:['Only A15, A14 and A13 matter here. Change the low bits: the same chip keeps answering, at a different place inside it.','Turn PHI2 (the clock) off at $0000. RAM switches off too, so it is never written while the address is still changing.','Try $C030. On an Apple II this address is not memory at all.'],use:'The three chip boxes in the 6502 view light up by this rule.'}
+];
+let part=PARTS[0],timer=0;
+$('plist').innerHTML=[...new Set(PARTS.map(p=>p.g))].map(g=>`<h3>${g}</h3><div>${PARTS.filter(p=>p.g===g).map(p=>`<a href="#${p.id}">${p.n}</a>`).join('')}</div>`).join('');
+function bench(){
+ const b=$('bench'),f=b.contains(document.activeElement)&&document.activeElement.dataset.do,sc=[...b.querySelectorAll('.scroll')].map(e=>e.scrollLeft);
+ b.innerHTML=part.view(part.s)+(TT[part.id]?`<h3>Truth table</h3>${TT[part.id](part.s)}`:'');
+ b.querySelectorAll('.scroll').forEach((e,i)=>e.scrollLeft=sc[i]||0);
+ if(f)b.querySelector(`[data-do="${f}"]`)?.focus({preventScroll:true})}
+function openPart(p){
+ clearInterval(timer);part=p;const i=PARTS.indexOf(p),a=PARTS[i-1],z=PARTS[i+1];
+ $('part').innerHTML=`<h3 style="font-size:24px;margin:0 0 6px">${p.n}</h3><p>${p.t}</p><div class="bench" id="bench"></div><h3>Try this</h3><ul class="try">${p.tip.map(t=>`<li>${t}</li>`).join('')}</ul>${p.use?`<h3>In the computer</h3><p>${p.use}</p>`:''}<div class="pn">${a?`<a href="#${a.id}">← ${a.n}</a>`:'<span></span>'}${z?`<a href="#${z.id}">${z.n} →</a>`:'<a href="#cpu6502">The 6502 →</a>'}</div>`;
+ document.querySelectorAll('#plist a').forEach(l=>l.hash==='#'+p.id?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current'));
+ bench();
+ if(p.live)timer=setInterval(()=>{p.beat(p.s);if(!held)bench()},p.live)}
+const act=e=>{const b=e.target.closest('#bench [data-do]');if(!b)return false;const[a,x]=b.dataset.do.split(':');part.do(part.s,a,x);bench();return true};
+$('part').addEventListener('click',act);
+$('part').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('g[data-do]')){e.preventDefault();act(e)}});
+
+// ---------- 8-bit computer view ----------
+const dis=v=>{const o=v>>4,n=NAME[o];return n?(ARG.has(o)?n+' '+(v&15):n):'(none)'};
+const ISA=[['0000','NOP','Nothing'],['0001','LDA n','A = RAM[n]'],['0010','ADD n','A = A + RAM[n]'],['0011','SUB n','A = A − RAM[n]'],['0100','STA n','RAM[n] = A'],['0101','LDI n','A = n (0–15)'],['0110','JMP n','Go to address n'],['0111','JC n','Go to n if carry flag is on'],['1000','JZ n','Go to n if zero flag is on'],['1110','OUT','Show A on the output'],['1111','HLT','Stop the clock']];
+const NM={clk:'Clock',mar:'Memory address register',ram:'RAM',ir:'Instruction register',step:'Step counter',pc:'Program counter',a:'A register',alu:'ALU',b:'B register',out:'Output',flags:'Flags'};
+const LINK={clk:'clock',mar:'register',ram:'ram',ir:'register',step:'counter',pc:'counter',a:'register',alu:'alu',b:'register',out:'display',flags:'flipflop'};
+const mod=id=>`<div class="m" id="m-${id}"><div class="h"><a href="#${LINK[id]}">${NM[id]}</a><span class="v" id="v-${id}"></span></div><div class="leds" id="l-${id}"></div><div class="bin" id="b-${id}"></div></div>`;
+$('left').innerHTML=['clk','mar','ram','ir','step'].map(mod).join('');
+$('right').innerHTML=['pc','a','alu','b','out','flags'].map(mod).join('');
+$('wires').innerHTML='<i></i>'.repeat(8);
+$('sig').innerHTML=SIG.map(([s,t])=>`<span class="s" id="s-${s}" title="${t}"><i class="l"></i>${s}</span>`).join('');
+$('isa').innerHTML=ISA.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+function render(){
+ const last=S.last,cw=last?last.cw:[],sub=cw.includes('SU'),A=alu(sub);
+ const set=(id,v,n,txt,b)=>{$('l-'+id).innerHTML=leds(v,n);$('v-'+id).textContent=txt;$('b-'+id).textContent=b??bin(v,n)};
+ set('pc',S.pc,4,S.pc);set('mar',S.mar,4,S.mar);
+ set('ram',S.ram[S.mar],8,S.ram[S.mar],bin(S.ram[S.mar])+'  ·  '+dis(S.ram[S.mar]));
+ set('ir',S.ir,8,dis(S.ir),bin(S.ir>>4,4)+' '+bin(S.ir&15,4));
+ set('a',S.a,8,S.a);set('b',S.b,8,S.b);
+ set('alu',A.v,8,(sub?'A − B = ':'A + B = ')+A.v,bin(A.v)+(A.c?'  carry':''));
+ set('out',S.out,8,'');$('b-out').innerHTML=`<span class="big">${S.out}</span>`;
+ $('l-step').innerHTML=[0,1,2,3,4].map(i=>`<i class="l${i===S.step?' on':''}"></i>`).join('');
+ $('v-step').textContent='next: T'+S.step;$('b-step').textContent=S.step<2?'fetch':'execute '+dis(S.ir);
+ $('l-flags').innerHTML=`<i class="l${S.c?' on':''}"></i> C &nbsp; <i class="l${S.z?' on':''}"></i> Z`;$('b-flags').textContent='carry, zero';
+ $('l-clk').innerHTML=`<i class="l${last&&!S.halted?' on':''}"></i>`;$('v-clk').textContent=S.halted?'halted':'';$('b-clk').textContent=S.ticks+' ticks';
+ document.querySelectorAll('.board .m').forEach(m=>m.classList.remove('src','dst'));
+ [...$('wires').children].forEach((w,i)=>w.className=last?.bus==null?'':(last.bus>>(7-i))&1?'on':'lo');
+ $('busv').textContent=last?.bus??'–';
+ SIG.forEach(([s])=>{const on=cw.includes(s);$('s-'+s).classList.toggle('on',on);$('s-'+s).firstChild.classList.toggle('on',on)});
+ if(last){
+  if(last.src)$('m-'+last.src).classList.add('src');
+  last.dst.forEach(d=>$('m-'+d).classList.add('dst'));
+  const p=[];
+  if(last.src)p.push(`<b>${NM[last.src]}</b> put <code>${bin(last.bus)}</code> (${last.bus}) on the bus. ${last.dst.filter(d=>d!=='flags'&&!(d==='pc'&&!cw.includes('J'))).map(d=>`<b>${NM[d]}</b>`).join(', ')} read it.`);
+  if(cw.includes('FI'))p.push(`Flags set: C=${+S.c}, Z=${+S.z}.`);
+  if(cw.includes('CE'))p.push('Program counter + 1.');
+  if(cw.includes('HLT'))p.push('<b>Clock halted.</b> Press Reset to run again.');
+  if(!cw.length)p.push('No control signals in this step, so nothing happens.');
+  $('what').innerHTML=`<span class="mute">Tick ${S.ticks}, T${last.t}, ${last.t<2?'fetch':dis(last.ir)}:</span> ${p.join(' ')}`;
+ }else $('what').innerHTML='Press <b>Clock tick</b> to run the first step.';
+ const f=$('ram').contains(document.activeElement)&&document.activeElement.dataset;
+ $('ram').innerHTML=S.ram.map((v,a)=>`<tr class="${a===S.mar?'cur':''}"><td class="a">${bin(a,4)} <span class="mute">(${a})</span></td><td><div class="bits">${K(8).map(k=>`<button data-a="${a}" data-k="${k}" class="bit${(v>>k)&1?' on':''}" aria-label="Address ${a} bit ${k}, now ${(v>>k)&1}">${(v>>k)&1}</button>`).join('')}</div></td><td class="d">${dis(v)}</td><td class="d">${v}</td><td>${a===S.pc?'<span class="pcm">◂ next</span>':''}</td></tr>`).join('');
+ if(f)$('ram').querySelector(`[data-a="${f.a}"][data-k="${f.k}"]`)?.focus({preventScroll:true});
+}
+// one run loop shared by both computers
+function runner(btn,hz,tickFn,renderFn,done){
+ let on=false,acc=0,prev=0;
+ const loop=ts=>{if(!on)return;const ms=1000/hz.value;acc+=Math.min(ts-prev,250);prev=ts;let did=false;while(acc>=ms&&!done()){acc-=ms;tickFn();did=true}
+  if(did&&(!held||done()))renderFn();if(done())return set(false);requestAnimationFrame(loop)};
+ const set=v=>{on=v;btn.textContent=v?'Pause':'Run';if(v){prev=performance.now();acc=0;requestAnimationFrame(loop)}};
+ btn.onclick=()=>set(!on);hz.oninput=()=>$(hz.id+'v').textContent=hz.value+' Hz';
+ return set}
+const step=()=>{tick();render()};
+const instr=()=>{let n=0;do{tick();n++}while(S.step!==0&&!S.halted&&n<5);render()};
+const go8=runner($('run'),$('hz'),tick,render,()=>S.halted);
+$('tick').onclick=step;$('instr').onclick=instr;
+$('reset').onclick=()=>{go8(false);reset();render()};
+$('prog').onchange=e=>{go8(false);S.ram=asm(PROGS[e.target.value]);reset();render()};
+$('ram').onclick=e=>{const b=e.target.closest('button');if(b){S.ram[+b.dataset.a]^=1<<+b.dataset.k;render()}};
+
+// ---------- 6502 view ----------
+const X={ram:null,rom:null,via:null,cpu:null,last:null,n:0,log:[],list:[],src:''};
+const led6=()=>X.via[0]&X.via[2];
+const rd=a=>{const c=BEN(a);return c==='rom'?X.rom[a-0x8000]:c==='ram'?X.ram[a]:c==='via'?((a&15)===0?led6():X.via[a&15]):0};
+const wr=(a,v)=>{const c=BEN(a);if(c==='ram')X.ram[a]=v;else if(c==='via')X.via[a&15]=v};
+function boot(){X.ram=new Uint8Array(0x4000);X.via=new Uint8Array(16);X.cpu=make6502(rd,wr);X.last=null;X.n=0;X.log=[]}
+function load(src){const r=assemble(src),m=$('c-msg');m.className=r.err?'bad':'mute';
+ if(r.err){m.textContent=r.err+'. The old program is still loaded.';return false}
+ X.src=src;X.list=r.list;X.rom=new Uint8Array(0x8000).fill(0xea);X.rom.set(r.code);X.rom[0x7ffc]=0;X.rom[0x7ffd]=0x80;boot();m.textContent=`Loaded ${r.code.length} bytes at $8000.`;return true}
+const done6=()=>!!X.cpu.r.stop;
+function tick6(){if(done6())return;const c=X.cpu.tick();if(!c)return;X.last=c;X.n++;X.log.unshift(c);if(X.log.length>14)X.log.pop()}
+const CH={ram:['RAM','$0000–$3FFF'],via:['6522 output','$6000–$7FFF'],rom:['ROM','$8000–$FFFF']};
+function render6(){
+ const r=X.cpu.r,c=X.last,sel=c&&BEN(c.a),p6=led6();
+ $('c-al').innerHTML=c?leds(c.a,16):'<i class="l z"></i>'.repeat(16);$('c-av').textContent=c?'$'+hex(c.a,4):'';
+ $('c-dl').innerHTML=c?leds(c.v,8):'<i class="l z"></i>'.repeat(8);$('c-dv').textContent=c?`$${hex(c.v)}  ${c.rw?'read: chip → CPU':'write: CPU → chip'}`:'';
+ $('c-chips').innerHTML=Object.entries(CH).map(([k,[n,a]])=>`<div class="m ${k===sel?(c.rw?'src':'dst'):''}"><div class="h"><b>${n}</b></div><div class="bin" style="margin:0">${a}</div>${k==='via'?`<div class="leds" style="margin:8px 0">${leds(p6,8)}</div><span class="big">${p6}</span>`:''}</div>`).join('');
+ const o=r.ir!=null&&OPS[r.ir];
+ $('c-what').innerHTML=r.stop==='loop'?`<b>Finished.</b> The program now jumps to itself forever. The output shows ${p6}.`:r.stop==='brk'?'<b>Stopped at BRK.</b> Press Reset to run again.':r.stop==='bad'?`<b>Stopped.</b> $${hex(r.ir)} is not a documented 6502 instruction.`:c?`<span class="mute">Cycle ${X.n}${o?', '+o[0]:''}:</span> ${c.why}. ${c.rw?`<b>${sel?CH[sel][0]:'No chip'}</b> ${sel?`put <code>$${hex(c.v)}</code> on the data bus`:'answered'}.`:`The <b>CPU</b> wrote <code>$${hex(c.v)}</code> to <b>${sel?CH[sel][0]:'no chip'}</b>.`}`:'Press <b>Clock tick</b>. The first 7 cycles are the reset.';
+ const R=(n,v,w,x='')=>`<div class="m"><div class="h"><a href="#${n==='Program counter'?'counter':'register'}">${n}</a><span class="v">$${hex(v,w/4)}${w===8?' = '+v:''}</span></div><div class="leds">${leds(v,w)}</div>${x?`<div class="bin">${x}</div>`:''}</div>`;
+ $('c-regs').innerHTML=R('Program counter',r.pc,16)+R('A (accumulator)',r.a,8)+R('X index',r.x,8)+R('Y index',r.y,8)+R('Stack pointer',r.s,8,'next free: $01'+hex(r.s))+R('Instruction register',r.ir??0,8,o?o[0]:'')+`<div class="m"><div class="h"><a href="#flipflop">Flags</a></div><div class="leds" style="gap:4px 12px;font-size:14px">${[[128,'N','negative'],[64,'V','overflow'],[8,'D','decimal mode'],[4,'I','interrupts off'],[2,'Z','zero'],[1,'C','carry']].map(([m,n,t])=>`<span title="${t}"><i class="l${r.p&m?' on':''}"></i> ${n}</span>`).join('')}</div><div class="bin">negative, overflow, decimal, interrupts off, zero, carry</div></div>`;
+ const L=$('c-list'),top=L.scrollTop;
+ L.innerHTML=`<table>${X.list.map(l=>`<tr class="${l.at!=null&&l.at===r.at?'cur':''}"><td>${l.at!=null?hex(l.at,4):''}</td><td>${l.b.slice(0,3).map(b=>hex(b)).join(' ')}</td><td>${esc(l.raw)||' '}</td></tr>`).join('')}</table>`;L.scrollTop=top;
+ const cr=L.querySelector('.cur');if(cr){const y=cr.offsetTop;if(y<L.scrollTop||y>L.scrollTop+L.clientHeight-30)L.scrollTop=y-60}
+ $('c-log').innerHTML=`<table>${X.log.map(c=>`<tr><td>$${hex(c.a,4)}</td><td>${c.rw?'r':'W'}</td><td>$${hex(c.v)}</td><td style="white-space:normal">${c.why}</td></tr>`).join('')||'<tr><td>Nothing yet</td></tr>'}</table>`;
+ const mr=(b,n)=>`<tr><td>$${hex(b,4)}</td><td>${Array.from(X.ram.slice(b,b+8),(v,i)=>c&&c.a===b+i?`<b style="color:var(--ont)">${hex(v)}</b>`:hex(v)).join(' ')}</td><td style="white-space:normal">${n}</td></tr>`;
+ $('c-mem').innerHTML=`<table>${mr(0,'zero page')}${mr(8,'')}${mr(0x1f0,'stack')}${mr(0x1f8,'stack')}</table>`;
+}
+$('c-prog').innerHTML=Object.entries(P65).map(([k,[n]])=>`<option value="${k}">Program: ${n}</option>`).join('');
+const go6=runner($('c-run'),$('c-hz'),tick6,render6,done6);
+const step6=()=>{tick6();render6()};
+const instr6=()=>{let n=0;do{tick6();n++}while(!X.last?.sync&&!done6()&&n<12);render6()};
+$('c-tick').onclick=step6;$('c-instr').onclick=instr6;
+$('c-reset').onclick=()=>{go6(false);boot();render6()};
+$('c-prog').onchange=e=>{go6(false);$('c-src').value=P65[e.target.value][1];load($('c-src').value);render6()};
+$('c-asm').onclick=()=>{if(load($('c-src').value)){go6(false);render6()}};
+$('cmp').tBodies[0].innerHTML=[['Data bus','8 bits','8 bits'],['Address bus','4 bits: 16 bytes','16 bits: 65,536 bytes'],['Registers you can use','A (B is only for the ALU)','A, X, Y and a stack pointer'],['Instructions','11, all one byte','56, each 1 to 3 bytes long'],['Ticks per instruction','always 5','2 to 7'],['ALU','add, subtract','add, subtract, AND, OR, XOR, shift'],['Flags','carry, zero','carry, zero, negative, overflow, and more'],['Subroutines','no','yes, JSR and RTS using the stack'],['Output','OUT instruction','write to an address such as $6000'],['Control logic','microcode in EEPROM','fixed logic inside the chip'],['Read memory into A','LDA 14','LDA $0E']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+// ---------- views ----------
+let view='parts';
+function route(){
+ const h=location.hash.slice(1),p=PARTS.find(p=>p.id===h);
+ view=h==='computer'||h==='cpu6502'?h:'parts';
+ for(const v of['parts','computer','cpu6502'])$('v-'+v).hidden=v!==view;
+ document.querySelectorAll('.tabs a').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(view!=='computer')go8(false);if(view!=='cpu6502')go6(false);
+ if(view==='parts')openPart(p||part);else clearInterval(timer);
+ if(view==='computer')render();if(view==='cpu6502')render6()}
+addEventListener('hashchange',()=>{route();const t=$('v-'+view).getBoundingClientRect().top;if(t<0)scrollTo(0,scrollY+t-12)});
+document.addEventListener('keydown',e=>{if(e.target.closest('button,select,input,textarea,a,g')||view==='parts')return;const six=view==='cpu6502';
+ if(e.code==='Space'){e.preventDefault();six?step6():step()}else if(/^n$/i.test(e.key)&&!e.ctrlKey&&!e.metaKey)six?instr6():instr()});
+// inside the site: follow its theme and let the frame grow to fit
+try{const F=window.frameElement,P=F&&parent.document.documentElement;
+ if(P){const R=document.documentElement,th=()=>{R.dataset.theme=P.getAttribute('saved-theme')==='dark'?'dark':'light'};
+  R.classList.add('embed');th();const mo=new MutationObserver(th);mo.observe(P,{attributes:true,attributeFilter:['saved-theme']});addEventListener('pagehide',()=>mo.disconnect());
+  const ro=new ResizeObserver(()=>{F.style.height=document.body.offsetHeight+'px'});ro.observe(document.body);
+  addEventListener('hashchange',()=>{if(F.getBoundingClientRect().top<0)F.scrollIntoView()})}
+}catch{}
+function start(d){
+ if(d?.ram)S.ram=d.ram;
+ $('c-src').value=d?.txt??P65.fib[1];
+ load(d?.src??P65.fib[1]);
+ if(!d?.ram)for(let i=0;i<27;i++)tick();
+ for(let i=0;i<22;i++)tick6();
+ route()}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({ram:S.ram,src:X.src,txt:$('c-src').value}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>

@@ -6,3 +6,11 @@
 :root[saved-theme="dark"] img[src*="gates/"] {
   filter: invert(1);
 }
+
+// The simulation sets its own height to fit its content.
+iframe.simulation {
+  display: block;
+  width: 100%;
+  height: 900px;
+  border: 0;
+}
