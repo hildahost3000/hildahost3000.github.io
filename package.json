@@ -56,7 +56,7 @@
     "hast-util-to-string": "^3.0.1",
     "is-absolute-url": "^4.0.1",
     "js-yaml": "^4.1.0",
-    "katex": "^0.16.21",
+    "katex": "^0.19.1",
     "lightningcss": "^1.29.1",
     "mdast-util-find-and-replace": "^3.0.2",
     "mdast-util-to-hast": "^13.2.0",
@@ -84,14 +84,14 @@
     "remark-rehype": "^11.1.1",
     "remark-smartypants": "^3.0.2",
     "rfdc": "^1.4.1",
-    "rimraf": "^6.0.1",
-    "satori": "^0.12.1",
+    "rimraf": "^6.1.5",
+    "satori": "^0.66.1",
     "serve-handler": "^6.1.6",
-    "sharp": "^0.33.5",
+    "sharp": "^0.35.6",
     "shiki": "^1.26.2",
     "source-map-support": "^0.5.21",
     "to-vfile": "^8.0.0",
-    "toml": "^3.0.0",
+    "toml": "^5.0.1",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.0.0",
     "vfile": "^6.0.3",
@@ -118,5 +118,8 @@
   "types": "./index.d.ts",
   "bugs": {
     "url": "https://github.com/hildahost3000/library/issues"
+  },
+  "overrides": {
+    "katex": "$katex"
   }
 }
